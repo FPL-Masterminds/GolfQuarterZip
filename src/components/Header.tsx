@@ -20,7 +20,10 @@ export function Header() {
       <div className="bg-navy-950 text-paper-100/80 text-[11px] tracking-[0.14em] uppercase font-mono">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-8 flex items-center justify-between gap-3">
           <span className="truncate">{datelineLabel(market)}</span>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden sm:inline text-[10px] text-paper-100/55 normal-case tracking-normal">
+              Edition
+            </span>
             <MarketSwitcher />
             <div className="hidden lg:flex items-center gap-5">
               <Link href={marketPath("/products/", market)} className="hover:text-white transition-colors">
@@ -92,8 +95,9 @@ export function Header() {
       {mobileOpen && (
         <nav id="mobile-nav-panel" aria-label="Mobile navigation" className="lg:hidden border-t border-stone-200 bg-white">
           <div className="max-w-7xl mx-auto px-4 py-4 space-y-1">
-            <div className="pb-3 flex justify-end">
-              <MarketSwitcher />
+            <div className="pb-3 flex flex-col items-end gap-1">
+              <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-slate-500">Site edition</span>
+              <MarketSwitcher variant="light" />
             </div>
             {SITE_CONFIG.mainNav.map((item) => (
               <Link
