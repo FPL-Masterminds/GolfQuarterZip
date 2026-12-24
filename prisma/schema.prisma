@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PublicationStatus {
+  candidate
+  researching
+  verified
+  ready
+  published
+  discontinued
+  rejected
+}
+
+model Product {
+  id               String             @id
+  slug             String             @unique
+  name             String
+  brandSlug        String
+  brandName        String
+  gender           String
+  status           PublicationStatus  @default(candidate)
+  categories       String[]
+  asin             String?            @unique
+  amazonUkUrl      String?
+  affiliateUrl     String?
+  priceAmount      Float?
+  priceCurrency    String?
+  description      String?
+  imageUrl         String?
+  imageSource      String?
+  lastVerifiedDate String?
+  sourceNote       String?
+  record           Json
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([status])
+  @@index([brandSlug])
+  @@index([gender])
+}

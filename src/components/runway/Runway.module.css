@@ -1,0 +1,1007 @@
+.runway {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ink: var(--navy-950);
+  --rule: rgba(11, 21, 35, 0.16);
+  --masthead: 105px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 384px;
+  height: calc(100svh - var(--masthead));
+  min-height: 580px;
+  max-height: 1040px;
+  overflow: clip;
+  background-color: var(--tone);
+  border-bottom: 1px solid var(--stone-200);
+  transition: background-color 1.1s ease;
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+
+.scene {
+  /* Front golfer's height, position and floor, then the spacing of the line behind. */
+  --fh: 91cqh;
+  --ax: 47cqw;
+  --ay: 2.5cqh;
+  --sx: 18cqw;
+  --sy: 4.4cqh;
+  --ex: 44cqw;
+  --zoom: 1.42;
+  --pt: 56cqh;
+  /* How far down the image the zoom centres: chest height, so the head stays in frame. */
+  --chest: 0.32;
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  outline: none;
+}
+
+.scene:active {
+  cursor: grabbing;
+}
+
+.floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 25cqh;
+  background: linear-gradient(to bottom, rgba(11, 21, 35, 0), rgba(11, 21, 35, 0.075));
+}
+
+.numeral {
+  position: absolute;
+  left: var(--ax);
+  bottom: 9cqh;
+  font-family: var(--font-serif);
+  font-size: 92cqh;
+  line-height: 0.8;
+  color: rgba(11, 21, 35, 0.045);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: fade 1.2s ease both;
+}
+
+.intro {
+  position: absolute;
+  z-index: 1;
+  top: clamp(28px, 6cqh, 56px);
+  left: clamp(24px, 4.4cqw, 56px);
+  width: min(29cqw, 330px);
+}
+
+.eyebrow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fairway-700);
+}
+
+.eyebrow span {
+  color: var(--slate-600);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  margin-top: 14px;
+  font-family: var(--font-serif);
+  font-size: clamp(2.1rem, 4.5cqw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.lede {
+  margin-top: 18px;
+  max-width: 25ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--slate-600);
+}
+
+.stamp {
+  position: absolute;
+  z-index: 1;
+  left: clamp(20px, 4.4cqw, 56px);
+  bottom: 14px;
+  font-size: 11px;
+  color: var(--slate-600);
+  pointer-events: none;
+}
+
+/* ---------- Golfers ---------- */
+
+.figure {
+  --z: calc(1 + var(--f) * (var(--zoom) - 1));
+
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: var(--fh);
+  aspect-ratio: 9 / 16;
+  transform-origin: 50% 100%;
+  transform: translate3d(
+      calc(var(--ax) + var(--x) * var(--sx) - var(--e) * var(--ex) - 50%),
+      calc(
+        -1 * (var(--ay) + var(--x) * var(--sy)) - var(--f) *
+          (var(--pt) - (1 - var(--chest)) * var(--fh) * var(--z) - var(--ay))
+      ),
+      0
+    )
+    scale(calc(var(--s) * var(--z)));
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.figure img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.shadow {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -1.1%;
+  height: 5.4%;
+  background: radial-gradient(closest-side, rgba(11, 21, 35, 0.34), rgba(11, 21, 35, 0.12) 55%, transparent);
+}
+
+.bringForward {
+  position: absolute;
+  inset: 4% 22% 1%;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* ---------- Pins ---------- */
+
+.pins {
+  position: absolute;
+  inset: 0;
+}
+
+.pin {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  /* Cancels the golfer's zoom so the pin keeps its size while staying on the garment. */
+  transform: scale(calc(0.5 / var(--z)));
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.pins[data-live="true"] .pin {
+  opacity: 1;
+  transform: scale(calc(1 / var(--z)));
+  pointer-events: auto;
+  transition: opacity 0.4s ease calc(var(--order) * 0.09s),
+    transform 0.6s var(--ease) calc(var(--order) * 0.09s);
+}
+
+.pins[data-live="true"]:has([data-selected="true"]) .pin {
+  /* The zoom is already animated frame by frame, so the pin must follow it exactly. */
+  transition: opacity 0.4s ease;
+}
+
+.dot {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(11, 21, 35, 0.18), 0 2px 8px rgba(11, 21, 35, 0.28);
+  transition: transform 0.4s var(--ease), background-color 0.25s ease;
+}
+
+.dot::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: background-color 0.25s ease;
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  animation: pulse 2.6s ease-out infinite;
+  animation-delay: calc(var(--order) * 0.5s);
+}
+
+.pin:hover .dot,
+.pin:focus-visible .dot,
+.pin[data-selected="true"] .dot {
+  transform: scale(1.28);
+  background: var(--ink);
+}
+
+.pin:hover .dot::before,
+.pin:focus-visible .dot::before,
+.pin[data-selected="true"] .dot::before {
+  background: #fff;
+}
+
+.pin:focus-visible {
+  outline: 2px solid var(--fairway-700);
+  outline-offset: -2px;
+  border-radius: 50%;
+}
+
+.pin[data-selected="true"] .dot::after {
+  animation: none;
+  opacity: 0;
+}
+
+/* The line that ties the chosen garment to its details in the side panel. */
+.pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100cqw;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.pin[data-selected="true"]::after {
+  transform: scaleX(1);
+  transition: transform 0.9s var(--ease) 0.15s;
+}
+
+.tip {
+  position: absolute;
+  z-index: 2;
+  left: calc(100% + 2px);
+  top: 50%;
+  padding: 9px 13px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-6px, -50%);
+  transition: opacity 0.2s ease, transform 0.4s var(--ease);
+  pointer-events: none;
+}
+
+.tip span {
+  display: block;
+  font-weight: 400;
+  color: var(--slate-600);
+}
+
+.pin:focus-visible .tip {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+@media (hover: hover) {
+  .pin:hover .tip {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+.pin[data-selected="true"] .tip {
+  opacity: 0;
+}
+
+/* ---------- Controls ---------- */
+
+.controls {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px clamp(20px, 3.2vw, 56px) 22px;
+  background: rgba(11, 21, 35, 0.075);
+}
+
+.arrow {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(11, 21, 35, 0.32);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.arrow:hover {
+  background: var(--ink);
+  color: #fff;
+}
+
+.ticks {
+  flex: 1;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ticks li {
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex-grow 0.9s var(--ease);
+}
+
+.ticks li[data-active="true"] {
+  flex-grow: 3.4;
+}
+
+.ticks button {
+  position: relative;
+  width: 100%;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  font-size: 12.5px;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--slate-600);
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.ticks button::before,
+.ticks button::after {
+  content: "";
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 1px;
+  background: rgba(11, 21, 35, 0.24);
+}
+
+.ticks button::after {
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.9s var(--ease);
+}
+
+.ticks li[data-active="true"] button::after {
+  transform: scaleX(1);
+}
+
+.ticks button:hover,
+.ticks li[data-active="true"] button {
+  color: var(--ink);
+}
+
+.tickNumber {
+  font-variant-numeric: tabular-nums;
+}
+
+.tickName {
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ticks li[data-active="true"] .tickName {
+  opacity: 1;
+  transition-delay: 0.25s;
+}
+
+/* ---------- Look panel ---------- */
+
+.side {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--paper-50);
+  border-left: 1px solid var(--stone-200);
+}
+
+.lookPanel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 5.4vh, 52px) 32px 24px;
+  overflow-y: auto;
+}
+
+.lookPanel > * {
+  animation: rise 0.8s var(--ease) both;
+}
+
+.lookPanel > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.lookPanel > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+
+.lookPanel > :nth-child(n + 4) {
+  animation-delay: 0.16s;
+}
+
+.lookName {
+  margin-top: 12px;
+  font-family: var(--font-serif);
+  font-size: 2.15rem;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+}
+
+.note {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--charcoal-800);
+}
+
+.items {
+  margin-top: clamp(18px, 3.4vh, 32px);
+  border-bottom: 1px solid var(--rule);
+}
+
+.item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid var(--rule);
+  text-align: left;
+  cursor: pointer;
+}
+
+.thumb {
+  display: block;
+}
+
+.itemText {
+  display: block;
+  min-width: 0;
+}
+
+.brand {
+  display: block;
+  font-size: 13px;
+  color: var(--fairway-700);
+}
+
+.itemName {
+  display: block;
+  margin-top: 2px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.itemMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.itemMeta span {
+  text-decoration: underline;
+  text-decoration-color: rgba(11, 21, 35, 0.3);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.25s ease;
+}
+
+.item:hover .itemMeta span {
+  text-decoration-color: var(--ink);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 20px;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fairway-700);
+}
+
+.textLink:hover {
+  color: var(--ink);
+}
+
+.honesty {
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--slate-600);
+}
+
+/* ---------- Product panel ---------- */
+
+.scrim {
+  display: none;
+}
+
+.detail {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #fff;
+  visibility: hidden;
+  transform: translateX(100%);
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1), visibility 0s 0.55s;
+}
+
+.detail[data-open="true"] {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.8s var(--ease), visibility 0s;
+}
+
+.detailBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 10px 28px;
+  border-bottom: 1px solid var(--stone-200);
+}
+
+.close {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--paper-100);
+}
+
+.detailBody {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 28px 26px;
+  animation: fade 0.5s ease both;
+}
+
+.detailText {
+  margin-top: 20px;
+}
+
+.detailName {
+  margin-top: 4px;
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.price span {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--slate-600);
+}
+
+.summary {
+  margin-top: 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--charcoal-800);
+}
+
+.facts {
+  margin-top: 18px;
+  border-bottom: 1px solid var(--stone-200);
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--stone-200);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.facts dt {
+  color: var(--slate-600);
+}
+
+.facts dd {
+  color: var(--ink);
+}
+
+.detailActions {
+  display: grid;
+  gap: 8px;
+  padding: 16px 28px 18px;
+  border-top: 1px solid var(--stone-200);
+}
+
+.detailActions a {
+  min-height: 46px;
+}
+
+.caption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--slate-600);
+}
+
+/* With room to spare, a look with one piece shows it large. */
+@media (min-width: 1024px) and (min-height: 760px) {
+  .items li:only-child .item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 18px 0 16px;
+  }
+
+  .items li:only-child .thumb > div > div {
+    height: clamp(120px, 23vh, 230px);
+  }
+}
+
+/* ---------- Tablet and phone: stage above, look below, product as a sheet ---------- */
+
+@media (max-width: 1023px) {
+  .runway {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 640px;
+  }
+
+  .scene {
+    --fh: 84cqh;
+    --ax: 45cqw;
+    --sx: 25cqw;
+    --ex: 58cqw;
+    --zoom: 1.3;
+    --pt: 63cqh;
+  }
+
+  .side {
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid var(--stone-200);
+  }
+
+  .lookPanel {
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    column-gap: 36px;
+    align-content: start;
+    min-height: 236px;
+    padding: 22px clamp(20px, 4.4vw, 56px) 18px;
+  }
+
+  .lookPanel > * {
+    grid-column: 1;
+  }
+
+  .items {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    margin-top: 0;
+    border-bottom: 0;
+  }
+
+  .items li:first-child .item {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .item {
+    padding: 10px 0;
+  }
+
+  .textLink {
+    margin-top: 10px;
+  }
+
+  .honesty {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    padding-top: 10px;
+  }
+
+  .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(11, 21, 35, 0.28);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s ease, visibility 0s 0.4s;
+  }
+
+  .scrim[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.4s ease, visibility 0s;
+  }
+
+  .detail {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 51;
+    max-height: 68svh;
+    transform: translateY(100%);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .detailBar {
+    padding-left: clamp(20px, 4.4vw, 56px);
+  }
+
+  .detailBody {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+    padding: 20px clamp(20px, 4.4vw, 56px) 24px;
+  }
+
+  .detailText {
+    margin-top: 0;
+  }
+
+  .detailActions {
+    grid-template-columns: 1fr 1fr;
+    padding: 12px clamp(20px, 4.4vw, 56px) 14px;
+  }
+
+  .detailActions .caption {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .pin::after {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .runway {
+    --masthead: 97px;
+    min-height: 600px;
+  }
+
+  .scene {
+    --fh: 78cqh;
+    --ay: 2cqh;
+    --ax: 43cqw;
+    --sx: 40cqw;
+    --ex: 72cqw;
+    --zoom: 1.22;
+    --pt: 66cqh;
+  }
+
+  .intro {
+    top: 16px;
+    left: 20px;
+    right: 20px;
+    width: auto;
+  }
+
+  .title {
+    margin-top: 4px;
+    font-size: 1.9rem;
+    white-space: nowrap;
+    letter-spacing: -0.035em;
+    font-size: clamp(1.4rem, 7.3cqw, 2.1rem);
+  }
+
+  .lede {
+    display: none;
+  }
+
+  .controls {
+    gap: 10px;
+    padding: 6px 20px 8px;
+  }
+
+  .arrow {
+    width: 44px;
+    height: 44px;
+  }
+
+  .ticks {
+    gap: 5px;
+  }
+
+  .ticks li[data-active="true"] {
+    flex-grow: 1.8;
+  }
+
+  .ticks button {
+    height: 44px;
+    justify-content: flex-start;
+    font-size: 12px;
+  }
+
+  .tickName {
+    display: none;
+  }
+
+  .lookPanel {
+    display: block;
+    min-height: 0;
+    padding: 14px 20px 12px;
+  }
+
+  .lookName {
+    margin-top: 2px;
+    font-size: 1.5rem;
+  }
+
+  .note,
+  .lookPanel .textLink {
+    display: none;
+  }
+
+  .items {
+    display: flex;
+    gap: 12px;
+    margin: 10px -20px 0;
+    padding: 0 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 20px;
+    scrollbar-width: none;
+  }
+
+  .items li {
+    flex: 1 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .items li:not(:only-child) {
+    flex-basis: 88%;
+  }
+
+  .item,
+  .items li:first-child .item {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px;
+    padding: 8px 12px 8px 8px;
+    border: 1px solid var(--stone-200);
+    background: #fff;
+  }
+
+  .itemName {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .itemMeta {
+    margin-top: 4px;
+  }
+
+  .honesty {
+    padding-top: 8px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .detail {
+    max-height: 70svh;
+  }
+
+  .detailBody {
+    display: block;
+    padding-top: 16px;
+  }
+
+  /* A shorter drawing keeps the name and price in view when the sheet opens. */
+  .detailPlate div:has(> svg) {
+    height: 128px;
+  }
+
+  .detailText {
+    margin-top: 16px;
+  }
+
+  .detailActions a {
+    padding-inline: 8px;
+    font-size: 13px;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runway *,
+  .runway *::before,
+  .runway *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
