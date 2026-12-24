@@ -66,6 +66,8 @@ export interface ProductRecord {
    * interactive Technical Garment Spec Plate to maintain strict licensing compliance.
    */
   authorizedImageUrl?: string;
+  /** Set at read time from the database imageSource column (not stored in seed JSON). */
+  catalogImageSource?: string;
   editorialDistinction?: string;
   bestFor: string;
   shortSummary: string;

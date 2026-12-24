@@ -109,6 +109,7 @@ export default async function HomePage() {
             {FEATURED.map((product) => (
               <li key={product.id}>
                 <ProductGarmentPlate
+                  showImageCaption
                   product={product}
                   initialColorway={FEATURED_COLORWAYS[product.slug]}
                 />

@@ -6,11 +6,21 @@ import { toPublicRecord, validateProductInput, type ProductInput } from "@/lib/a
 import type { PublicationStatus } from "@/lib/admin/categories";
 
 function refreshPublicPages() {
-  revalidatePath("/");
-  revalidatePath("/products");
-  revalidatePath("/brands");
-  revalidatePath("/about");
-  revalidatePath("/sitemap.xml");
+  const paths = [
+    "/",
+    "/products",
+    "/brands",
+    "/about",
+    "/sitemap.xml",
+    "/best-golf-quarter-zips",
+    "/best-mens-golf-quarter-zips",
+    "/best-womens-golf-quarter-zips",
+    "/affordable-golf-quarter-zips",
+    "/premium-golf-quarter-zips",
+    "/lightweight-golf-quarter-zips",
+    "/golf-quarter-zips-for-winter",
+  ];
+  for (const path of paths) revalidatePath(path);
 }
 
 export async function findDuplicate(input: { asin: string | null; amazonUkUrl: string | null; slug: string; ignoreId?: string }) {

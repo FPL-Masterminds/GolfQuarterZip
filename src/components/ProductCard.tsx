@@ -53,7 +53,7 @@ export function ProductCard({
 
         {/* Interactive Garment Spec Plate */}
         <div className="p-4 pb-0">
-          <ProductGarmentPlate product={product} />
+          <ProductGarmentPlate product={product} showImageCaption />
         </div>
 
         {/* Core Product Identity & Verified Specs */}

@@ -1,9 +1,6 @@
 import { PRODUCTS, type ProductRecord } from "@/data/products";
+import { mergeProductRow } from "@/lib/merge-product-record";
 import { prisma } from "@/lib/prisma";
-
-function asRecord(value: unknown): ProductRecord {
-  return value as ProductRecord;
-}
 
 async function publishedRows() {
   if (!process.env.DATABASE_URL) return null;
@@ -22,7 +19,7 @@ export async function getPublishedProducts(): Promise<ProductRecord[]> {
     const total = await prisma.product.count();
     if (total === 0) return PRODUCTS;
   }
-  return rows.map((row) => asRecord(row.record));
+  return rows.map((row) => mergeProductRow(row));
 }
 
 export async function getPublishedProductBySlug(slug: string): Promise<ProductRecord | undefined> {

@@ -9,6 +9,8 @@ interface ProductGarmentPlateProps {
   interactive?: boolean;
   /** Colorway to show first. Falls back to the first one listed. */
   initialColorway?: string;
+  /** When true, labels clarify drawing vs catalogue photograph (product panels, cards). */
+  showImageCaption?: boolean;
 }
 
 /**
@@ -22,6 +24,7 @@ export function ProductGarmentPlate({
   compact = false,
   interactive = true,
   initialColorway,
+  showImageCaption = false,
 }: ProductGarmentPlateProps) {
   const [selectedIndex, setSelectedIndex] = useState(() =>
     Math.max(0, product.colorways.findIndex((color) => color.name === initialColorway))
@@ -30,7 +33,7 @@ export function ProductGarmentPlate({
 
   if (product.authorizedImageUrl) {
     return (
-      <div
+      <figure
         className={`relative overflow-hidden bg-paper-100 border border-stone-200 ${
           compact ? "aspect-square" : "aspect-[4/3]"
         }`}
@@ -42,7 +45,12 @@ export function ProductGarmentPlate({
           loading="lazy"
           className="w-full h-full object-cover object-center"
         />
-      </div>
+        {showImageCaption ? (
+          <figcaption className="absolute bottom-0 left-0 right-0 bg-navy-950/75 px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-white">
+            Product photograph
+          </figcaption>
+        ) : null}
+      </figure>
     );
   }
 
@@ -70,7 +78,7 @@ export function ProductGarmentPlate({
   const patternId = `weave-${product.id}-${weave}`;
 
   return (
-    <div
+    <figure
       className={`relative flex flex-col justify-between bg-[#F3EFE7] border border-stone-200 overflow-hidden select-none ${
         compact ? "p-2.5" : "p-4 sm:p-5"
       }`}
@@ -428,6 +436,11 @@ export function ProductGarmentPlate({
           </span>
         </div>
       )}
-    </div>
+      {showImageCaption ? (
+        <figcaption className="mt-1 text-[10px] leading-snug text-slate-600">
+          Technical garment drawing for spec reference. Not a product photograph.
+        </figcaption>
+      ) : null}
+    </figure>
   );
 }

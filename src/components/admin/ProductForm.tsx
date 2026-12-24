@@ -165,7 +165,10 @@ export function ProductForm({ id, initial, publicSlug }: { id?: string; initial?
         // eslint-disable-next-line @next/next/no-img-element
         <img src={form.imageUrl} alt="" className="h-40 w-40 border border-stone-200 object-contain" />
       ) : (
-        <p className="text-sm text-slate-600">No photograph. The public page will keep the existing garment drawing.</p>
+        <p className="text-sm text-slate-600">
+          No photograph in the catalogue. Visitors see the technical garment drawing until you add an https image URL
+          and set image source to manufacturer, licensed, or existing (not illustration).
+        </p>
       )}
       {message ? <p className="text-sm text-navy-950">{message}</p> : null}
       <div className="flex flex-wrap gap-3">

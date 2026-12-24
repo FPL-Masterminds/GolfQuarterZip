@@ -48,10 +48,7 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
 
       <div key={`${product.id}-${pin.id}`} className={styles.detailBody}>
         <div className={styles.detailPlate}>
-          <ProductGarmentPlate product={product} initialColorway={pin.colorway} />
-          {!product.authorizedImageUrl && (
-            <p className={styles.caption}>Garment drawing, not a photograph.</p>
-          )}
+          <ProductGarmentPlate product={product} initialColorway={pin.colorway} showImageCaption />
         </div>
 
         <div className={styles.detailText}>

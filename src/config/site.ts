@@ -47,7 +47,7 @@ export const SITE_CONFIG = {
   description:
     "Specialist golf apparel publication comparing the best men's and women's golf quarter-zips across fabric weight, fit, weather protection, and verified manufacturer specifications.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://golfquarterzip.com",
-  defaultMarket: "US" as MarketCode,
+  defaultMarket: "UK" as MarketCode,
   language: "en-US",
   email: "editorial@golfquarterzip.com",
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "",

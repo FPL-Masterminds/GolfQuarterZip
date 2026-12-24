@@ -59,7 +59,9 @@ export async function generateMetadata({
       title,
       description,
       url: `/products/${product.slug}/`,
-      images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
+      images: product.authorizedImageUrl
+        ? [{ url: product.authorizedImageUrl, width: 1200, height: 630 }]
+        : [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
     },
   };
 }
@@ -117,7 +119,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             {/* Left: Interactive Technical Garment Spec Plate */}
             <div className="lg:col-span-5 space-y-4">
-              <ProductGarmentPlate product={product} />
+              <ProductGarmentPlate product={product} showImageCaption />
 
               {/* Compact Key Telemetry Row */}
               <div className="grid grid-cols-3 gap-2.5 text-center">
