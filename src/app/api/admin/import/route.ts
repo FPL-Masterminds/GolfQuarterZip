@@ -1,94 +1,122 @@
 import { requireAdminApi } from "@/lib/admin/auth";
 import { parseCsv } from "@/lib/admin/csv";
-import { validateProductInput, type ProductInput } from "@/lib/admin/product-input";
+import { isPublicationStatus, type PublicationStatus } from "@/lib/admin/categories";
+import {
+  IMPORT_CSV_FIELDS,
+  asinFromRow,
+  derivedSlugFromRow,
+  diffImportFields,
+  mergePartialInput,
+  parseCsvRowToPartial,
+  productToInput,
+  resolveImportMatch,
+  validateImportRow,
+  type ImportCsvField,
+} from "@/lib/admin/import-partial";
 import { prisma } from "@/lib/prisma";
 import { findDuplicate, saveProduct } from "@/lib/admin/save-product";
-import { asinFromAmazonUrl } from "@/lib/admin/amazon";
-import { isPublicationStatus, type PublicationStatus } from "@/lib/admin/categories";
 
-const FIELDS = [
-  "name",
-  "brandName",
-  "asin",
-  "amazonUkUrl",
-  "affiliateUrl",
-  "categories",
-  "gender",
-  "price",
-  "priceCurrency",
-  "description",
-  "imageUrl",
-  "imageSource",
-  "attributes",
-  "sourceNote",
-  "lastVerifiedDate",
-  "fabricComposition",
-  "warmthRating",
-  "temperatureRange",
-  "weatherProtection",
-  "weightClass",
-  "fitProfile",
-  "sizeRun",
-] as const;
+async function lookupImportMatch(csvSlug: string, partial: ReturnType<typeof parseCsvRowToPartial>["partial"]) {
+  const asin = asinFromRow(partial);
+  const amazonUkUrl = partial.amazonUkUrl.trim() || null;
+  const derived = derivedSlugFromRow(partial);
 
-function emptyInput(): ProductInput {
-  return {
-    name: "",
-    brandName: "",
-    asin: "",
-    amazonUkUrl: "",
-    affiliateUrl: "",
-    categories: [],
-    gender: "",
-    price: "",
-    priceCurrency: "GBP",
-    description: "",
-    imageUrl: "",
-    imageSource: "",
-    attributes: "",
-    sourceNote: "",
-    lastVerifiedDate: "",
-    status: "candidate",
-    fabricComposition: "",
-    warmthRating: "",
-    temperatureRange: "",
-    weatherProtection: "",
-    weightClass: "",
-    fitProfile: "",
-    sizeRun: "",
-  };
+  const bySlug = csvSlug ? await prisma.product.findUnique({ where: { slug: csvSlug } }) : null;
+  const byAsin = asin ? await prisma.product.findFirst({ where: { asin } }) : null;
+  const byUrl = amazonUkUrl ? await prisma.product.findFirst({ where: { amazonUkUrl } }) : null;
+  const byDerived = derived ? await prisma.product.findUnique({ where: { slug: derived } }) : null;
+
+  return resolveImportMatch({
+    slug: bySlug,
+    asin: byAsin,
+    amazonUkUrl: byUrl,
+    derivedSlug: byDerived,
+  });
 }
 
-async function preview(text: string, mapping: Record<string, string>) {
+export async function buildImportPreview(
+  text: string,
+  mapping: Record<string, string>,
+  importStatus: PublicationStatus = "candidate",
+) {
   const rows = parseCsv(text);
   const headers = rows[0] ?? [];
   const body = rows.slice(1);
   const previewRows = [];
+
   for (const [index, row] of body.entries()) {
-    const input = emptyInput();
-    for (const field of FIELDS) {
-      const column = mapping[field];
-      const columnIndex = headers.indexOf(column);
-      const value = columnIndex >= 0 ? row[columnIndex] ?? "" : "";
-      if (field === "categories") input.categories = value.split(/[|;]/).map((item) => item.trim()).filter(Boolean);
-      else input[field] = value;
+    const { csvSlug, partial, touched } = parseCsvRowToPartial(headers, row, mapping);
+    const match = await lookupImportMatch(csvSlug, partial);
+
+    if (match.kind === "conflict") {
+      previewRows.push({
+        row: index + 2,
+        intent: "invalid" as const,
+        errors: [match.message],
+        matched: null,
+        matchedBy: null,
+        changed: [],
+        unchanged: [],
+        touched: [...touched],
+        hasChanges: false,
+      });
+      continue;
     }
-    if (!input.asin && input.amazonUkUrl) input.asin = asinFromAmazonUrl(input.amazonUkUrl) ?? "";
-    const checked = validateProductInput(input);
-    const duplicate = checked.value
-      ? await findDuplicate({
-          asin: checked.value.asin,
-          amazonUkUrl: checked.value.amazonUkUrl,
-          slug: checked.value.slug,
-        })
-      : null;
+
+    if (match.kind === "matched") {
+      const baseline = productToInput(match.product);
+      const merged = mergePartialInput(baseline, partial, touched);
+      merged.status = match.product.status;
+      const checked = validateImportRow({
+        merged,
+        touched,
+        partialUpdate: true,
+        publishingNew: false,
+      });
+      const { changed, unchanged } = diffImportFields(baseline, merged, touched);
+
+      previewRows.push({
+        row: index + 2,
+        intent: checked.errors.length > 0 ? ("invalid" as const) : ("update" as const),
+        errors: checked.errors,
+        matched: {
+          id: match.product.id,
+          slug: match.product.slug,
+          name: `${match.product.brandName} ${match.product.name}`,
+          status: match.product.status,
+        },
+        matchedBy: match.method,
+        changed,
+        unchanged,
+        touched: [...touched],
+        hasChanges: changed.length > 0,
+        duplicateId: match.product.id,
+      });
+      continue;
+    }
+
+    const merged = { ...partial, status: importStatus };
+    const checked = validateImportRow({
+      merged,
+      touched,
+      partialUpdate: false,
+      publishingNew: importStatus === "published",
+    });
+
     previewRows.push({
       row: index + 2,
-      input,
+      intent: checked.errors.length > 0 ? ("invalid" as const) : ("create" as const),
       errors: checked.errors,
-      duplicate: duplicate ? { id: duplicate.id, name: `${duplicate.brandName} ${duplicate.name}` } : null,
+      matched: null,
+      matchedBy: null,
+      changed: [],
+      unchanged: [],
+      touched: [...touched],
+      hasChanges: touched.size > 0,
+      unmatched: true,
     });
   }
+
   return { headers, rows: previewRows };
 }
 
@@ -99,7 +127,8 @@ export async function POST(request: Request) {
     csv?: string;
     mapping?: Record<string, string>;
     commit?: boolean;
-    decisions?: Record<string, "skip" | "update">;
+    confirmed?: boolean;
+    decisions?: Record<string, "skip" | "update" | "create">;
     status?: string;
   };
   if (!body.csv || !body.mapping) {
@@ -107,38 +136,100 @@ export async function POST(request: Request) {
   }
   const importStatus: PublicationStatus =
     body.status && isPublicationStatus(body.status) ? body.status : "candidate";
-  const result = await preview(body.csv, body.mapping);
+  const result = await buildImportPreview(body.csv, body.mapping, importStatus);
   if (!body.commit) return Response.json(result);
+
+  if (!body.confirmed) {
+    return Response.json({ error: "Confirm the preview before applying updates." }, { status: 400 });
+  }
 
   const imported = [];
   const rejected = [];
   for (const row of result.rows) {
-    if (row.errors.length > 0) {
+    if (row.intent === "invalid") {
       rejected.push({ row: row.row, reason: row.errors.join(" ") });
       continue;
     }
-    if (row.duplicate) {
-      const decision = body.decisions?.[String(row.row)] ?? "skip";
+
+    const parsed = parseCsv(body.csv!);
+    const fileHeaders = parsed[0] ?? [];
+    const dataRow = parsed[row.row - 1] ?? [];
+    const { csvSlug, partial, touched } = parseCsvRowToPartial(fileHeaders, dataRow, body.mapping!);
+
+    if (row.intent === "update" && row.duplicateId) {
+      const decision = body.decisions?.[String(row.row)] ?? "update";
       if (decision !== "update") {
-        rejected.push({ row: row.row, reason: `Skipped duplicate of ${row.duplicate.name}.` });
+        rejected.push({ row: row.row, reason: "Skipped update." });
         continue;
       }
-      const current = await prisma.product.findUnique({ where: { id: row.duplicate.id } });
+      const existing = await prisma.product.findUnique({ where: { id: row.duplicateId } });
+      if (!existing) {
+        rejected.push({ row: row.row, reason: "Matched product no longer exists." });
+        continue;
+      }
+      if (!row.hasChanges) {
+        rejected.push({ row: row.row, reason: "No fields to change (all mapped cells were blank)." });
+        continue;
+      }
+      const baseline = productToInput(existing);
+      const merged = mergePartialInput(baseline, partial, touched);
+      merged.status = existing.status;
       const saved = await saveProduct({
-        id: row.duplicate.id,
-        input: { ...row.input, status: current?.status ?? "candidate" },
-        publish: current?.status === "published",
+        id: existing.id,
+        input: merged,
+        partialUpdate: true,
+        touchedFields: touched,
       });
       if ("error" in saved) rejected.push({ row: row.row, reason: saved.error });
       else imported.push({ row: row.row, id: saved.product.id, action: "updated" });
       continue;
     }
-    const saved = await saveProduct({
-      input: { ...row.input, status: importStatus },
-      publish: importStatus === "published",
-    });
-    if ("error" in saved) rejected.push({ row: row.row, reason: saved.error });
-    else imported.push({ row: row.row, id: saved.product.id, action: "created" });
+
+    if (row.intent === "create") {
+      const match = await lookupImportMatch(csvSlug, partial);
+      if (match.kind === "matched") {
+        rejected.push({
+          row: row.row,
+          reason: "Row matches an existing product. Use slug and choose Update instead of creating a duplicate.",
+        });
+        continue;
+      }
+      const decision = body.decisions?.[String(row.row)] ?? "skip";
+      if (decision !== "create") {
+        rejected.push({ row: row.row, reason: "Skipped new product." });
+        continue;
+      }
+      const publishNew = importStatus === "published";
+      const checked = validateImportRow({
+        merged: { ...partial, status: importStatus },
+        touched,
+        partialUpdate: false,
+        publishingNew: publishNew,
+      });
+      if (checked.errors.length > 0) {
+        rejected.push({ row: row.row, reason: checked.errors.join(" ") });
+        continue;
+      }
+      const duplicate = await findDuplicate({
+        asin: checked.value?.asin ?? null,
+        amazonUkUrl: checked.value?.amazonUkUrl ?? null,
+        slug: checked.value?.slug ?? "",
+      });
+      if (duplicate) {
+        rejected.push({
+          row: row.row,
+          reason: `Would duplicate ${duplicate.brandName} ${duplicate.name}. Use Update on slug ${duplicate.slug}.`,
+        });
+        continue;
+      }
+      const saved = await saveProduct({
+        input: { ...partial, status: importStatus },
+        publish: publishNew,
+      });
+      if ("error" in saved) rejected.push({ row: row.row, reason: saved.error });
+      else imported.push({ row: row.row, id: saved.product.id, action: "created" });
+    }
   }
+
   return Response.json({ imported, rejected });
 }

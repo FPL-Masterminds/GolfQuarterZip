@@ -39,13 +39,23 @@ export async function saveProduct(options: {
   id?: string;
   input: ProductInput;
   publish?: boolean;
+  partialUpdate?: boolean;
+  touchedFields?: ReadonlySet<string>;
 }) {
   const existing = options.id ? await prisma.product.findUnique({ where: { id: options.id } }) : null;
   if (options.id && !existing) return { error: "Product not found.", status: 404 };
 
   const alreadyPublicWithoutAsin = existing?.status === "published" && !existing.asin;
-  const publishing = Boolean(options.publish || options.input.status === "published") && !alreadyPublicWithoutAsin;
-  const checked = validateProductInput(options.input, { publishing });
+  const partialUpdate = Boolean(options.partialUpdate && existing);
+  const publishing =
+    Boolean(options.publish || options.input.status === "published") &&
+    !alreadyPublicWithoutAsin &&
+    !partialUpdate;
+  const checked = validateProductInput(options.input, {
+    publishing,
+    partialUpdate,
+    touchedFields: options.touchedFields,
+  });
   if (!checked.value) return { error: checked.errors.join(" "), status: 400 };
 
   const duplicate = await findDuplicate({
@@ -64,7 +74,11 @@ export async function saveProduct(options: {
 
   const id = existing?.id ?? `admin-${checked.value.slug}`;
   const previous = existing ? (existing.record as unknown as ProductRecord) : undefined;
-  const status: PublicationStatus = options.publish || options.input.status === "published" ? "published" : checked.value.status;
+  const status: PublicationStatus = partialUpdate
+    ? (existing!.status as PublicationStatus)
+    : options.publish || options.input.status === "published"
+      ? "published"
+      : checked.value.status;
   if (status !== "published" && previous && PROTECTED_PUBLIC_SLUGS.has(previous.slug)) {
     return {
       error: "This product is used on the homepage or runway, so it cannot be unpublished.",
@@ -88,7 +102,7 @@ export async function saveProduct(options: {
     priceCurrency: checked.value.priceCurrency,
     description: checked.value.description,
     imageUrl: checked.value.imageUrl,
-    imageSource: checked.value.imageSource,
+    imageSource: checked.value.imageSource ?? existing?.imageSource ?? "illustration",
     lastVerifiedDate: checked.value.lastVerifiedDate,
     sourceNote: checked.value.sourceNote,
     record: JSON.parse(JSON.stringify(record)),

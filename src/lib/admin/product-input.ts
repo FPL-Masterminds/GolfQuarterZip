@@ -85,23 +85,35 @@ function brandSlugFor(brandName: string): string {
   return match?.slug ?? "";
 }
 
-export function validateProductInput(input: ProductInput, options?: { publishing?: boolean }): {
+export function validateProductInput(
+  input: ProductInput,
+  options?: { publishing?: boolean; partialUpdate?: boolean; touchedFields?: ReadonlySet<string> },
+): {
   errors: string[];
   value?: ValidatedProduct;
 } {
   const errors: string[] = [];
+  const partial = Boolean(options?.partialUpdate);
+  const touched = options?.touchedFields;
+  const isTouched = (field: string) => !partial || !touched || touched.has(field);
+
   const name = input.name.trim();
   const brandName = input.brandName.trim();
-  if (!name) errors.push("Product name is required.");
-  if (!brandName) errors.push("Brand is required.");
+  if (!partial || isTouched("name")) {
+    if (!name) errors.push("Product name is required.");
+  }
+  if (!partial || isTouched("brandName")) {
+    if (!brandName) errors.push("Brand is required.");
+  }
 
+  const asinTouched = isTouched("asin") || isTouched("amazonUkUrl");
   let asin = input.asin.trim() ? normaliseAsin(input.asin) : "";
   const pasted = input.amazonUkUrl.trim() || input.asin.trim();
-  if (!asin && pasted) asin = asinFromAmazonUrl(pasted) ?? "";
-  if (asin && !isAsin(asin)) errors.push("ASIN must be 10 letters or numbers.");
+  if (!asin && pasted && (!partial || asinTouched)) asin = asinFromAmazonUrl(pasted) ?? "";
+  if (asin && !isAsin(asin) && (!partial || asinTouched)) errors.push("ASIN must be 10 letters or numbers.");
 
   let amazonUkUrl = input.amazonUkUrl.trim();
-  if (amazonUkUrl) {
+  if (amazonUkUrl && (!partial || isTouched("amazonUkUrl") || isTouched("asin"))) {
     const fromUrl = asinFromAmazonUrl(amazonUkUrl);
     if (!fromUrl) errors.push("Amazon URL must be a product address containing an ASIN.");
     else if (asin && fromUrl !== asin) errors.push("Amazon URL and ASIN do not match.");
@@ -112,45 +124,61 @@ export function validateProductInput(input: ProductInput, options?: { publishing
     } catch {
       errors.push("Amazon product URL is not a valid web address.");
     }
-  } else if (asin) {
+  } else if (asin && (!partial || asinTouched)) {
     amazonUkUrl = canonicalUkProductUrl(asin);
   }
 
   let affiliateUrl = input.affiliateUrl.trim();
-  if (!affiliateUrl && asin) affiliateUrl = buildUkAffiliateUrl(asin);
-  if (affiliateUrl && asin) {
+  if (!affiliateUrl && asin && (!partial || isTouched("affiliateUrl") || isTouched("asin") || isTouched("amazonUkUrl"))) {
+    affiliateUrl = buildUkAffiliateUrl(asin);
+  }
+  if (
+    affiliateUrl &&
+    asin &&
+    (!partial || isTouched("affiliateUrl") || isTouched("asin") || isTouched("amazonUkUrl"))
+  ) {
     const problem = validateUkAffiliateUrl(affiliateUrl, asin);
     if (problem) errors.push(problem);
-  } else if (affiliateUrl && !asin) {
+  } else if (affiliateUrl && !asin && (!partial || isTouched("affiliateUrl"))) {
     errors.push("An affiliate URL needs a matching ASIN.");
   }
 
   const categories = input.categories.filter((category) =>
     ADMIN_CATEGORIES.some((item) => item.id === category),
   );
-  if (categories.length === 0) errors.push("Choose at least one category.");
+  if ((!partial || isTouched("categories")) && categories.length === 0) {
+    errors.push("Choose at least one category.");
+  }
 
   const gender = input.gender === "women" ? "women" : input.gender === "men" ? "men" : null;
-  if (!gender) errors.push("Gender must be men or women.");
+  if (!partial || isTouched("gender")) {
+    if (!gender) errors.push("Gender must be men or women.");
+  }
 
   let priceAmount: number | null = null;
-  if (input.price.trim()) {
+  if (input.price.trim() && (!partial || isTouched("price"))) {
     const parsed = Number(input.price);
     if (!Number.isFinite(parsed) || parsed < 0) errors.push("Price must be a number.");
     else priceAmount = parsed;
+  } else if (input.price.trim()) {
+    const parsed = Number(input.price);
+    if (Number.isFinite(parsed) && parsed >= 0) priceAmount = parsed;
   }
   const priceCurrency =
     input.priceCurrency === "GBP" || input.priceCurrency === "USD" ? input.priceCurrency : null;
-  if (priceAmount !== null && !priceCurrency) errors.push("Choose pounds or dollars for the price.");
+  if (priceAmount !== null && !priceCurrency && (!partial || isTouched("price") || isTouched("priceCurrency"))) {
+    errors.push("Choose pounds or dollars for the price.");
+  }
 
   const imageSource = input.imageSource.trim();
-  if (imageSource && !ALLOWED_IMAGE_SOURCES.has(imageSource)) {
+  const imageTouched = isTouched("imageUrl") || isTouched("imageSource");
+  if (imageSource && !ALLOWED_IMAGE_SOURCES.has(imageSource) && (!partial || imageTouched)) {
     errors.push("Image source is not one of the allowed sources.");
   }
-  if (input.imageUrl.trim() && imageSource === "amazon-api") {
+  if (input.imageUrl.trim() && imageSource === "amazon-api" && (!partial || imageTouched)) {
     errors.push("Amazon API images cannot be stored permanently. Leave the image blank until the API is connected.");
   }
-  if (input.imageUrl.trim()) {
+  if (input.imageUrl.trim() && (!partial || isTouched("imageUrl"))) {
     try {
       const image = new URL(input.imageUrl.trim());
       if (image.protocol !== "https:") errors.push("Image address must start with https.");
@@ -163,13 +191,15 @@ export function validateProductInput(input: ProductInput, options?: { publishing
   if (!isPublicationStatus(status)) errors.push("Publication status is not valid.");
 
   const warmth = input.warmthRating.trim() ? Number(input.warmthRating) : null;
-  if (input.warmthRating.trim() && ![1, 2, 3, 4, 5].includes(warmth ?? 0)) {
+  if (input.warmthRating.trim() && ![1, 2, 3, 4, 5].includes(warmth ?? 0) && (!partial || isTouched("warmthRating"))) {
     errors.push("Warmth must be a whole number from 1 to 5.");
   }
   const weightClass = ["Lightweight", "Midweight", "Thermal / Cold Weather", "Waterproof Shell"].includes(input.weightClass)
     ? (input.weightClass as ProductRecord["weightClass"])
     : null;
-  if (input.weightClass.trim() && !weightClass) errors.push("Weight class is not one of the catalogue values.");
+  if (input.weightClass.trim() && !weightClass && (!partial || isTouched("weightClass"))) {
+    errors.push("Weight class is not one of the catalogue values.");
+  }
   const weatherProtection = [
     "Breathable Knit",
     "UPF 50+ Sun",
@@ -179,11 +209,12 @@ export function validateProductInput(input: ProductInput, options?: { publishing
   ].includes(input.weatherProtection)
     ? (input.weatherProtection as ProductRecord["weatherProtection"])
     : null;
-  if (input.weatherProtection.trim() && !weatherProtection) {
+  if (input.weatherProtection.trim() && !weatherProtection && (!partial || isTouched("weatherProtection"))) {
     errors.push("Weather protection is not one of the catalogue values.");
   }
 
-  if (options?.publishing || status === "published") {
+  const requirePublication = (options?.publishing || status === "published") && !partial;
+  if (requirePublication) {
     if (!asin) errors.push("A published product needs an ASIN.");
     if (!affiliateUrl) errors.push("A published product needs an affiliate URL.");
     if (!input.sourceNote.trim()) errors.push("Record where the product information came from.");
@@ -196,7 +227,64 @@ export function validateProductInput(input: ProductInput, options?: { publishing
     if (!weatherProtection) errors.push("A published product needs weather protection.");
   }
 
-  if (errors.length > 0 || !gender || !isPublicationStatus(status)) return { errors };
+  const resolvedGender =
+    gender ?? (partial && input.gender === "women" ? "women" : partial && input.gender === "men" ? "men" : null);
+  if (errors.length > 0 || !resolvedGender || !isPublicationStatus(status)) return { errors };
+
+  const resolvedCategories =
+    categories.length > 0
+      ? categories
+      : input.categories.filter((category) => ADMIN_CATEGORIES.some((item) => item.id === category));
+
+  if (!partial && resolvedCategories.length === 0) return { errors };
+  if (partial && resolvedCategories.length === 0) return { errors: [...errors, "Choose at least one category."] };
+
+  let resolvedPrice = priceAmount;
+  if (resolvedPrice === null && partial && input.price.trim()) {
+    const parsed = Number(input.price);
+    if (Number.isFinite(parsed) && parsed >= 0) resolvedPrice = parsed;
+  }
+  let resolvedCurrency: "USD" | "GBP" | null = priceCurrency;
+  if (!resolvedCurrency && partial && (input.priceCurrency === "GBP" || input.priceCurrency === "USD")) {
+    resolvedCurrency = input.priceCurrency;
+  }
+
+  let resolvedWarmth = warmth;
+  if (resolvedWarmth === null && partial && input.warmthRating.trim()) {
+    const parsed = Number(input.warmthRating);
+    if ([1, 2, 3, 4, 5].includes(parsed)) resolvedWarmth = parsed as 1 | 2 | 3 | 4 | 5;
+  }
+  let resolvedWeight = weightClass;
+  if (!resolvedWeight && partial && input.weightClass.trim()) {
+    resolvedWeight = ["Lightweight", "Midweight", "Thermal / Cold Weather", "Waterproof Shell"].includes(
+      input.weightClass,
+    )
+      ? (input.weightClass as ProductRecord["weightClass"])
+      : null;
+  }
+  let resolvedWeather = weatherProtection;
+  if (!resolvedWeather && partial && input.weatherProtection.trim()) {
+    resolvedWeather = [
+      "Breathable Knit",
+      "UPF 50+ Sun",
+      "Water-Repellent (DWR)",
+      "Wind & Water Resistant",
+      "15,000mm Waterproof",
+    ].includes(input.weatherProtection)
+      ? (input.weatherProtection as ProductRecord["weatherProtection"])
+      : null;
+  }
+
+  const resolvedImageSource = imageTouched
+    ? imageSource || (input.imageUrl.trim() ? null : "illustration")
+    : input.imageSource.trim() || (input.imageUrl.trim() ? null : "illustration");
+
+  let resolvedAsin = asin || null;
+  if (!resolvedAsin && partial && input.asin.trim()) resolvedAsin = normaliseAsin(input.asin);
+  let resolvedAmazonUrl = amazonUkUrl || null;
+  if (!resolvedAmazonUrl && partial && input.amazonUkUrl.trim()) resolvedAmazonUrl = input.amazonUkUrl.trim();
+  let resolvedAffiliate = affiliateUrl || null;
+  if (!resolvedAffiliate && partial && input.affiliateUrl.trim()) resolvedAffiliate = input.affiliateUrl.trim();
 
   return {
     errors,
@@ -204,26 +292,33 @@ export function validateProductInput(input: ProductInput, options?: { publishing
       name,
       brandSlug: brandSlugFor(brandName),
       brandName,
-      asin: asin || null,
-      amazonUkUrl: amazonUkUrl || null,
-      affiliateUrl: affiliateUrl || null,
-      categories,
-      gender,
-      priceAmount,
-      priceCurrency,
+      asin: resolvedAsin,
+      amazonUkUrl: resolvedAmazonUrl,
+      affiliateUrl: resolvedAffiliate,
+      categories: resolvedCategories,
+      gender: resolvedGender,
+      priceAmount: resolvedPrice,
+      priceCurrency: resolvedCurrency,
       description: input.description.trim() || null,
       imageUrl: input.imageUrl.trim() || null,
-      imageSource: imageSource || (input.imageUrl.trim() ? null : "illustration"),
+      imageSource: resolvedImageSource,
       attributes: input.attributes.trim() || null,
       sourceNote: input.sourceNote.trim() || null,
       lastVerifiedDate: input.lastVerifiedDate.trim() || null,
       status,
       slug: slugify(`${brandName}-${name}`),
       fabricComposition: input.fabricComposition.trim() || null,
-      warmthRating: warmth === 1 || warmth === 2 || warmth === 3 || warmth === 4 || warmth === 5 ? warmth : null,
+      warmthRating:
+        resolvedWarmth === 1 ||
+        resolvedWarmth === 2 ||
+        resolvedWarmth === 3 ||
+        resolvedWarmth === 4 ||
+        resolvedWarmth === 5
+          ? resolvedWarmth
+          : null,
       temperatureRange: input.temperatureRange.trim() || null,
-      weatherProtection,
-      weightClass,
+      weatherProtection: resolvedWeather,
+      weightClass: resolvedWeight,
       fitProfile: input.fitProfile.trim() || null,
       sizeRun: input.sizeRun.trim() || null,
     },
