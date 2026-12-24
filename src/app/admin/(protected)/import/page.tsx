@@ -6,11 +6,11 @@ import { PUBLICATION_STATUSES } from "@/lib/admin/categories";
 
 type PreviewRow = {
   row: number;
-  intent: "update" | "create" | "invalid";
+  intent: "update" | "create" | "invalid" | "skip";
   errors: string[];
   matched: { id: string; slug: string; name: string; status: string } | null;
   matchedBy: string | null;
-  changed: { field: string; from: string; to: string }[];
+  changed: { field: string; label?: string; from: string; to: string }[];
   unchanged: string[];
   touched: string[];
   hasChanges: boolean;
@@ -61,7 +61,7 @@ export default function ImportPage() {
       const nextDecisions: Record<string, "skip" | "update" | "create"> = {};
       for (const row of data.rows as PreviewRow[]) {
         nextDecisions[String(row.row)] =
-          row.intent === "update" ? "update" : row.intent === "create" ? "skip" : "skip";
+          row.intent === "update" ? "update" : "skip";
       }
       setDecisions(nextDecisions);
       return;
@@ -74,10 +74,16 @@ export default function ImportPage() {
   const canCommit =
     confirmed &&
     preview.length > 0 &&
-    preview.every((row) => row.intent === "invalid" || decisions[String(row.row)] !== undefined) &&
+    preview.every(
+      (row) =>
+        row.intent === "invalid" ||
+        row.intent === "skip" ||
+        decisions[String(row.row)] !== undefined,
+    ) &&
     preview.some(
       (row) =>
         row.intent !== "invalid" &&
+        row.intent !== "skip" &&
         ((row.intent === "update" && decisions[String(row.row)] === "update" && row.hasChanges) ||
           (row.intent === "create" && decisions[String(row.row)] === "create")),
     );
@@ -130,7 +136,14 @@ export default function ImportPage() {
           {preview.map((row) => (
             <div key={row.row} className="border border-stone-200 bg-white p-3 text-sm space-y-2">
               <p className="font-medium">
-                Row {row.row}: {row.intent === "update" ? "Update" : row.intent === "create" ? "New product" : "Invalid"}
+                Row {row.row}:{" "}
+                {row.intent === "update"
+                  ? "Update"
+                  : row.intent === "skip"
+                    ? "Skip"
+                    : row.intent === "create"
+                      ? "New product"
+                      : "Invalid"}
               </p>
               {row.matched ? (
                 <p>
@@ -147,15 +160,16 @@ export default function ImportPage() {
                   <ul className="list-disc pl-5 text-slate-700">
                     {row.changed.map((item) => (
                       <li key={item.field}>
-                        <span className="font-mono">{item.field}</span>: {item.from || "(empty)"} → {item.to || "(empty)"}
+                        <span className="font-mono">{item.label ?? item.field}</span>: {item.from || "(empty)"} →{" "}
+                        {item.to || "(empty)"}
                       </li>
                     ))}
                   </ul>
                 </div>
-              ) : row.intent === "update" ? (
+              ) : row.intent === "update" || row.intent === "skip" ? (
                 <p className="text-slate-600">No populated fields to apply (blank cells preserve existing values).</p>
               ) : null}
-              {row.unchanged.length > 0 && row.intent === "update" ? (
+              {row.unchanged.length > 0 && (row.intent === "update" || row.intent === "skip") ? (
                 <p className="text-slate-600">
                   Unchanged: {row.unchanged.length} field(s) (blank or same value) — editorial JSON and other columns are
                   preserved.

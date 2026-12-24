@@ -5,103 +5,107 @@ import { BRANDS } from "@/data/brands";
 import { getPublishedProducts } from "@/lib/catalog";
 import { getAllGuides } from "@/lib/guides";
 
+function withUsPrefix(path: string): string {
+  const base = path.startsWith("/") ? path : `/${path}`;
+  return base === "/" ? "/us/" : `/us${base}`;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_CONFIG.url.replace(/\/$/, "");
   const defaultDate = new Date(SITE_CONFIG.lastCatalogVerification);
 
-  const staticRoutes: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}/`,
-      lastModified: defaultDate,
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/products/`,
-      lastModified: defaultDate,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/brands/`,
-      lastModified: defaultDate,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/guides/`,
-      lastModified: defaultDate,
-      changeFrequency: "weekly",
-      priority: 0.85,
-    },
-    {
-      url: `${baseUrl}/about/`,
-      lastModified: defaultDate,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/contact/`,
-      lastModified: defaultDate,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/affiliate-disclosure/`,
-      lastModified: defaultDate,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/privacy-policy/`,
-      lastModified: defaultDate,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/terms-of-use/`,
-      lastModified: defaultDate,
-      changeFrequency: "yearly",
-      priority: 0.3,
-    },
+  const staticPaths = [
+    "/",
+    "/products/",
+    "/brands/",
+    "/guides/",
+    "/about/",
+    "/contact/",
+    "/affiliate-disclosure/",
+    "/privacy-policy/",
+    "/privacy/",
+    "/terms-of-use/",
+    "/terms/",
   ];
 
-  const commercialRoutes: MetadataRoute.Sitemap = COMMERCIAL_PAGE_LIST.map(
-    (page) => ({
+  const staticRoutes: MetadataRoute.Sitemap = staticPaths.flatMap((path) => {
+    const priority =
+      path === "/" ? 1.0 : path === "/products/" ? 0.9 : path.includes("policy") || path.includes("terms") ? 0.3 : 0.5;
+    const entry = {
+      url: `${baseUrl}${path}`,
+      lastModified: defaultDate,
+      changeFrequency: path === "/" || path === "/products/" ? ("weekly" as const) : ("monthly" as const),
+      priority,
+    };
+  const usEntry = {
+      url: `${baseUrl}${withUsPrefix(path)}`,
+      lastModified: defaultDate,
+      changeFrequency: entry.changeFrequency,
+      priority: path === "/" ? 0.95 : priority,
+    };
+    return [entry, usEntry];
+  });
+
+  const commercialRoutes: MetadataRoute.Sitemap = COMMERCIAL_PAGE_LIST.flatMap((page) => [
+    {
       url: `${baseUrl}/${page.slug}/`,
       lastModified: new Date(page.updatedAt),
-      changeFrequency: "weekly",
+      changeFrequency: "weekly" as const,
       priority: 0.95,
-    })
-  );
+    },
+    {
+      url: `${baseUrl}/us/${page.slug}/`,
+      lastModified: new Date(page.updatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    },
+  ]);
 
-  const brandRoutes: MetadataRoute.Sitemap = BRANDS.map((brand) => ({
-    url: `${baseUrl}/brands/${brand.slug}/`,
-    lastModified: defaultDate,
-    changeFrequency: "weekly",
-    priority: 0.85,
-  }));
+  const brandRoutes: MetadataRoute.Sitemap = BRANDS.flatMap((brand) => [
+    {
+      url: `${baseUrl}/brands/${brand.slug}/`,
+      lastModified: defaultDate,
+      changeFrequency: "weekly" as const,
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/us/brands/${brand.slug}/`,
+      lastModified: defaultDate,
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    },
+  ]);
 
-  const products = await getPublishedProducts();
-  const productRoutes: MetadataRoute.Sitemap = products.map((product) => ({
-    url: `${baseUrl}/products/${product.slug}/`,
-    lastModified: new Date(product.lastVerifiedDate),
-    changeFrequency: "weekly",
-    priority: 0.8,
-  }));
+  const products = await getPublishedProducts("UK");
+  const productRoutes: MetadataRoute.Sitemap = products.flatMap((product) => [
+    {
+      url: `${baseUrl}/products/${product.slug}/`,
+      lastModified: new Date(product.lastVerifiedDate),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/us/products/${product.slug}/`,
+      lastModified: new Date(product.lastVerifiedDate),
+      changeFrequency: "weekly" as const,
+      priority: 0.75,
+    },
+  ]);
 
-  const guideRoutes: MetadataRoute.Sitemap = getAllGuides().map((guide) => ({
-    url: `${baseUrl}/guides/${guide.slug}/`,
-    lastModified: new Date(guide.updatedAt),
-    changeFrequency: "monthly",
-    priority: 0.85,
-  }));
+  const guideRoutes: MetadataRoute.Sitemap = getAllGuides().flatMap((guide) => [
+    {
+      url: `${baseUrl}/guides/${guide.slug}/`,
+      lastModified: new Date(guide.updatedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/us/guides/${guide.slug}/`,
+      lastModified: new Date(guide.updatedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    },
+  ]);
 
-  return [
-    ...staticRoutes,
-    ...commercialRoutes,
-    ...brandRoutes,
-    ...productRoutes,
-    ...guideRoutes,
-  ];
+  return [...staticRoutes, ...commercialRoutes, ...brandRoutes, ...productRoutes, ...guideRoutes];
 }

@@ -1,8 +1,9 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ADMIN_CATEGORIES, PUBLICATION_STATUSES } from "@/lib/admin/categories";
+import { coverageFromInput, coverageLabel } from "@/lib/admin/market-coverage";
 import type { ProductInput } from "@/lib/admin/product-input";
 
 const EMPTY: ProductInput = {
@@ -11,11 +12,27 @@ const EMPTY: ProductInput = {
   asin: "",
   amazonUkUrl: "",
   affiliateUrl: "",
+  availabilityUk: "",
+  retailerUrlUk: "",
   categories: [],
   gender: "men",
   price: "",
   priceCurrency: "GBP",
+  asinUs: "",
+  amazonUsUrl: "",
+  affiliateUrlUs: "",
+  priceUs: "",
+  availabilityUs: "",
+  retailerUrlUs: "",
+  sourceNoteUs: "",
+  lastVerifiedDateUs: "",
   description: "",
+  shortSummaryUk: "",
+  shortSummaryUs: "",
+  bestForUk: "",
+  bestForUs: "",
+  editorialAssessmentUk: "",
+  editorialAssessmentUs: "",
   imageUrl: "",
   imageSource: "illustration",
   attributes: "",
@@ -31,11 +48,26 @@ const EMPTY: ProductInput = {
   sizeRun: "",
 };
 
-export function ProductForm({ id, initial, publicSlug }: { id?: string; initial?: Partial<ProductInput>; publicSlug?: string }) {
+type Tab = "shared" | "uk" | "us" | "editorial";
+
+export function ProductForm({
+  id,
+  initial,
+  publicSlug,
+  referenceMsrpUsd,
+}: {
+  id?: string;
+  initial?: Partial<ProductInput>;
+  publicSlug?: string;
+  referenceMsrpUsd?: number | null;
+}) {
   const router = useRouter();
   const [form, setForm] = useState<ProductInput>({ ...EMPTY, ...initial });
+  const [tab, setTab] = useState<Tab>("shared");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const coverage = useMemo(() => coverageFromInput(form, referenceMsrpUsd), [form, referenceMsrpUsd]);
 
   function update<K extends keyof ProductInput>(key: K, value: ProductInput[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -80,87 +112,190 @@ export function ProductForm({ id, initial, publicSlug }: { id?: string; initial?
 
   return (
     <form onSubmit={onSubmit} className="space-y-4 border border-stone-200 bg-white p-5">
-      <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Product name" value={form.name} onChange={(value) => update("name", value)} />
-        <Field label="Brand" value={form.brandName} onChange={(value) => update("brandName", value)} />
-        <Field label="ASIN or Amazon URL" value={form.asin} onChange={(value) => update("asin", value)} />
-        <Field label="Amazon UK product URL" value={form.amazonUkUrl} onChange={(value) => update("amazonUkUrl", value)} />
-        <Field label="Affiliate URL" value={form.affiliateUrl} onChange={(value) => update("affiliateUrl", value)} />
-        <label className="text-sm">
-          Gender
-          <select value={form.gender} onChange={(event) => update("gender", event.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2">
-            <option value="men">Men</option>
-            <option value="women">Women</option>
-          </select>
-        </label>
-        <Field label="Price" value={form.price} onChange={(value) => update("price", value)} />
-        <label className="text-sm">
-          Currency
-          <select value={form.priceCurrency} onChange={(event) => update("priceCurrency", event.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2">
-            <option value="GBP">Pounds</option>
-            <option value="USD">Dollars</option>
-          </select>
-        </label>
-        <label className="text-sm">
-          Status
-          <select value={form.status} onChange={(event) => update("status", event.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2">
-            {PUBLICATION_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Field label="Verification date" value={form.lastVerifiedDate} onChange={(value) => update("lastVerifiedDate", value)} />
-        <Field label="Fabric composition" value={form.fabricComposition} onChange={(value) => update("fabricComposition", value)} />
-        <Field label="Warmth rating 1 to 5" value={form.warmthRating} onChange={(value) => update("warmthRating", value)} />
-        <Field label="Temperature range" value={form.temperatureRange} onChange={(value) => update("temperatureRange", value)} />
-        <Field label="Weight class" value={form.weightClass} onChange={(value) => update("weightClass", value)} />
-        <Field label="Weather protection" value={form.weatherProtection} onChange={(value) => update("weatherProtection", value)} />
-        <Field label="Fit" value={form.fitProfile} onChange={(value) => update("fitProfile", value)} />
-        <Field label="Sizes" value={form.sizeRun} onChange={(value) => update("sizeRun", value)} />
-        <Field label="Image URL" value={form.imageUrl} onChange={(value) => update("imageUrl", value)} />
-        <label className="text-sm">
-          Image source
-          <select value={form.imageSource} onChange={(event) => update("imageSource", event.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2">
-            <option value="illustration">Site illustration</option>
-            <option value="manufacturer">Manufacturer, with permission</option>
-            <option value="licensed">Licensed photograph</option>
-            <option value="existing">Existing site image</option>
-          </select>
-        </label>
+      <div className="flex flex-wrap items-center gap-2 border-b border-stone-200 pb-3 text-sm">
+        <span className="font-medium text-navy-950">Market coverage:</span>
+        <span className="rounded bg-paper-50 px-2 py-1 font-mono text-xs">{coverageLabel(coverage)}</span>
       </div>
-      <fieldset>
-        <legend className="text-sm font-medium">Categories</legend>
-        <div className="mt-2 grid gap-2 md:grid-cols-2">
-          {ADMIN_CATEGORIES.map((category) => (
-            <label key={category.id} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={form.categories.includes(category.id)}
-                onChange={(event) =>
-                  update(
-                    "categories",
-                    event.target.checked
-                      ? [...form.categories, category.id]
-                      : form.categories.filter((item) => item !== category.id),
-                  )
-                }
-              />
-              {category.label}
+      <nav className="flex flex-wrap gap-2 border-b border-stone-100 pb-3 text-sm">
+        {(
+          [
+            ["shared", "Shared catalogue"],
+            ["uk", "UK commerce"],
+            ["us", "US commerce"],
+            ["editorial", "Regional editorial"],
+          ] as const
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`px-3 py-1.5 ${tab === key ? "bg-navy-950 text-white" : "border border-stone-300"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === "shared" ? (
+        <>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Product name" value={form.name} onChange={(value) => update("name", value)} />
+            <Field label="Brand" value={form.brandName} onChange={(value) => update("brandName", value)} />
+            <label className="text-sm">
+              Gender
+              <select
+                value={form.gender}
+                onChange={(event) => update("gender", event.target.value)}
+                className="mt-1 w-full border border-stone-300 px-3 py-2"
+              >
+                <option value="men">Men</option>
+                <option value="women">Women</option>
+              </select>
             </label>
-          ))}
+            <label className="text-sm">
+              Status
+              <select
+                value={form.status}
+                onChange={(event) => update("status", event.target.value)}
+                className="mt-1 w-full border border-stone-300 px-3 py-2"
+              >
+                {PUBLICATION_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Field label="Fabric composition" value={form.fabricComposition} onChange={(v) => update("fabricComposition", v)} />
+            <Field label="Warmth rating 1 to 5" value={form.warmthRating} onChange={(v) => update("warmthRating", v)} />
+            <Field label="Temperature range" value={form.temperatureRange} onChange={(v) => update("temperatureRange", v)} />
+            <Field label="Weight class" value={form.weightClass} onChange={(v) => update("weightClass", v)} />
+            <Field label="Weather protection" value={form.weatherProtection} onChange={(v) => update("weatherProtection", v)} />
+            <Field label="Fit" value={form.fitProfile} onChange={(v) => update("fitProfile", v)} />
+            <Field label="Sizes" value={form.sizeRun} onChange={(v) => update("sizeRun", v)} />
+            <Field label="Image URL" value={form.imageUrl} onChange={(v) => update("imageUrl", v)} />
+            <label className="text-sm">
+              Image source
+              <select
+                value={form.imageSource}
+                onChange={(event) => update("imageSource", event.target.value)}
+                className="mt-1 w-full border border-stone-300 px-3 py-2"
+              >
+                <option value="illustration">Site illustration</option>
+                <option value="manufacturer">Manufacturer, with permission</option>
+                <option value="licensed">Licensed photograph</option>
+                <option value="existing">Existing site image</option>
+              </select>
+            </label>
+          </div>
+          <fieldset>
+            <legend className="text-sm font-medium">Categories</legend>
+            <div className="mt-2 grid gap-2 md:grid-cols-2">
+              {ADMIN_CATEGORIES.map((category) => (
+                <label key={category.id} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={form.categories.includes(category.id)}
+                    onChange={(event) =>
+                      update(
+                        "categories",
+                        event.target.checked
+                          ? [...form.categories, category.id]
+                          : form.categories.filter((item) => item !== category.id),
+                      )
+                    }
+                  />
+                  {category.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="block text-sm">
+            Shared description (fallback when regional copy is blank)
+            <textarea
+              value={form.description}
+              onChange={(event) => update("description", event.target.value)}
+              className="mt-1 w-full border border-stone-300 px-3 py-2"
+              rows={3}
+            />
+          </label>
+          <label className="block text-sm">
+            Verified attributes, one per line
+            <textarea
+              value={form.attributes}
+              onChange={(event) => update("attributes", event.target.value)}
+              className="mt-1 w-full border border-stone-300 px-3 py-2"
+              rows={3}
+            />
+          </label>
+        </>
+      ) : null}
+
+      {tab === "uk" ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="UK ASIN" value={form.asin} onChange={(v) => update("asin", v)} />
+          <Field label="Amazon UK product URL" value={form.amazonUkUrl} onChange={(v) => update("amazonUkUrl", v)} />
+          <Field label="UK affiliate URL" value={form.affiliateUrl} onChange={(v) => update("affiliateUrl", v)} />
+          <Field label="UK price" value={form.price} onChange={(v) => update("price", v)} />
+          <label className="text-sm">
+            UK currency
+            <select
+              value={form.priceCurrency}
+              onChange={(event) => update("priceCurrency", event.target.value)}
+              className="mt-1 w-full border border-stone-300 px-3 py-2"
+            >
+              <option value="GBP">GBP</option>
+              <option value="USD">USD (UK column — use only if verified in pounds context)</option>
+            </select>
+          </label>
+          <Field label="UK availability" value={form.availabilityUk} onChange={(v) => update("availabilityUk", v)} />
+          <Field label="UK retailer URL" value={form.retailerUrlUk} onChange={(v) => update("retailerUrlUk", v)} />
+          <Field label="UK verification date" value={form.lastVerifiedDate} onChange={(v) => update("lastVerifiedDate", v)} />
+          <Field label="UK source notes" value={form.sourceNote} onChange={(v) => update("sourceNote", v)} />
         </div>
-      </fieldset>
-      <label className="block text-sm">
-        Description
-        <textarea value={form.description} onChange={(event) => update("description", event.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2" rows={3} />
-      </label>
-      <label className="block text-sm">
-        Verified attributes, one per line
-        <textarea value={form.attributes} onChange={(event) => update("attributes", event.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2" rows={3} />
-      </label>
-      <Field label="Source of information" value={form.sourceNote} onChange={(value) => update("sourceNote", value)} />
+      ) : null}
+
+      {tab === "us" ? (
+        <div className="grid gap-4 md:grid-cols-2">
+          <Field label="US ASIN" value={form.asinUs} onChange={(v) => update("asinUs", v)} />
+          <Field label="Amazon US product URL" value={form.amazonUsUrl} onChange={(v) => update("amazonUsUrl", v)} />
+          <Field label="US affiliate URL" value={form.affiliateUrlUs} onChange={(v) => update("affiliateUrlUs", v)} />
+          <Field label="US verified price (USD)" value={form.priceUs} onChange={(v) => update("priceUs", v)} />
+          <Field label="US availability" value={form.availabilityUs} onChange={(v) => update("availabilityUs", v)} />
+          <Field label="US retailer URL" value={form.retailerUrlUs} onChange={(v) => update("retailerUrlUs", v)} />
+          <Field label="US verification date" value={form.lastVerifiedDateUs} onChange={(v) => update("lastVerifiedDateUs", v)} />
+          <Field label="US source notes" value={form.sourceNoteUs} onChange={(v) => update("sourceNoteUs", v)} />
+          {referenceMsrpUsd ? (
+            <p className="md:col-span-2 text-xs text-slate-600">
+              Catalogue reference MSRP in JSON: ${referenceMsrpUsd} (editorial only — not live US commerce until US fields above are verified).
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {tab === "editorial" ? (
+        <div className="grid gap-6 md:grid-cols-2">
+          <EditorialBlock
+            title="UK edition copy"
+            shortSummary={form.shortSummaryUk}
+            bestFor={form.bestForUk}
+            assessment={form.editorialAssessmentUk}
+            onShort={(v) => update("shortSummaryUk", v)}
+            onBest={(v) => update("bestForUk", v)}
+            onAssessment={(v) => update("editorialAssessmentUk", v)}
+          />
+          <EditorialBlock
+            title="US edition copy"
+            shortSummary={form.shortSummaryUs}
+            bestFor={form.bestForUs}
+            assessment={form.editorialAssessmentUs}
+            onShort={(v) => update("shortSummaryUs", v)}
+            onBest={(v) => update("bestForUs", v)}
+            onAssessment={(v) => update("editorialAssessmentUs", v)}
+          />
+        </div>
+      ) : null}
+
       {form.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={form.imageUrl} alt="" className="h-40 w-40 border border-stone-200 object-contain" />
@@ -189,12 +324,53 @@ export function ProductForm({ id, initial, publicSlug }: { id?: string; initial?
           </>
         ) : null}
         {publicSlug ? (
-          <a href={`/products/${publicSlug}/`} className="px-4 py-2 text-sm underline">
-            View on the website
-          </a>
+          <>
+            <a href={`/products/${publicSlug}/`} className="px-4 py-2 text-sm underline">
+              View UK page
+            </a>
+            <a href={`/us/products/${publicSlug}/`} className="px-4 py-2 text-sm underline">
+              View US page
+            </a>
+          </>
         ) : null}
       </div>
     </form>
+  );
+}
+
+function EditorialBlock({
+  title,
+  shortSummary,
+  bestFor,
+  assessment,
+  onShort,
+  onBest,
+  onAssessment,
+}: {
+  title: string;
+  shortSummary: string;
+  bestFor: string;
+  assessment: string;
+  onShort: (v: string) => void;
+  onBest: (v: string) => void;
+  onAssessment: (v: string) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      <h3 className="font-medium text-navy-950">{title}</h3>
+      <label className="block text-sm">
+        Short summary
+        <textarea value={shortSummary} onChange={(e) => onShort(e.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2" rows={2} />
+      </label>
+      <label className="block text-sm">
+        Best for
+        <textarea value={bestFor} onChange={(e) => onBest(e.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2" rows={2} />
+      </label>
+      <label className="block text-sm">
+        Editorial assessment
+        <textarea value={assessment} onChange={(e) => onAssessment(e.target.value)} className="mt-1 w-full border border-stone-300 px-3 py-2" rows={4} />
+      </label>
+    </div>
   );
 }
 

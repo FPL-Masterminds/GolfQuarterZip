@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/config/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { hreflangAlternates } from "@/lib/market/seo";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
     "How GolfQuarterZip.com handles minimal site analytics, outbound affiliate clicks, cookies, and reader privacy.",
-  alternates: { canonical: "/privacy-policy/" },
+  alternates: {
+    canonical: "/privacy-policy/",
+    languages: hreflangAlternates("/privacy/"),
+  },
 };
 
 export default function PrivacyPolicyPage() {

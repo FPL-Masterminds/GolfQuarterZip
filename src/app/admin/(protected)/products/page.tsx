@@ -2,6 +2,8 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { ADMIN_CATEGORIES, PUBLICATION_STATUSES } from "@/lib/admin/categories";
 import { BRANDS } from "@/data/brands";
+import type { ProductRecord } from "@/data/products";
+import { coverageLabel, productMarketCoverage } from "@/lib/admin/market-coverage";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
@@ -87,7 +89,8 @@ export default async function AdminProductsPage({
               <th className="px-3 py-2">Product</th>
               <th className="px-3 py-2">Brand</th>
               <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">ASIN</th>
+              <th className="px-3 py-2">Markets</th>
+              <th className="px-3 py-2">UK ASIN</th>
               <th className="px-3 py-2">Image</th>
             </tr>
           </thead>
@@ -101,7 +104,16 @@ export default async function AdminProductsPage({
                 </td>
                 <td className="px-3 py-2">{product.brandName}</td>
                 <td className="px-3 py-2">{product.status}</td>
-                <td className="px-3 py-2">{product.asin ?? "—"}</td>
+                <td className="px-3 py-2 text-xs">
+                  {coverageLabel(
+                    productMarketCoverage(
+                      product,
+                      (product.record as unknown as ProductRecord).referenceMsrpUsd ??
+                        (product.record as unknown as ProductRecord).msrpUsd,
+                    ),
+                  )}
+                </td>
+                <td className="px-3 py-2 font-mono text-xs">{product.asin ?? "—"}</td>
                 <td className="px-3 py-2">{product.imageUrl ? product.imageSource : "Illustration"}</td>
               </tr>
             ))}

@@ -4,6 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { getResolvedLooks } from "@/data/looks";
 import { getPublishedProducts, getPublishedProductsBySlugs } from "@/lib/catalog";
+import { getRequestMarket } from "@/lib/market/server";
+import { marketPath } from "@/lib/market/paths";
+import { hreflangAlternates, marketCanonical } from "@/lib/market/seo";
 import { formatProductPrice } from "@/lib/price";
 import { getAllGuides } from "@/lib/guides";
 import { DisclosureBanner } from "@/components/DisclosureBanner";
@@ -15,17 +18,23 @@ const TITLE = "Golf Quarter Zips for Men & Women, Compared | GolfQuarterZip.com"
 const DESCRIPTION =
   "Discover, compare and choose quality golf quarter zips and performance layers. Shop complete looks, then check fabric, fit, warmth and price for men's and women's styles.";
 
-export const metadata: Metadata = {
-  title: { absolute: TITLE },
-  description: DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: TITLE,
+export async function generateMetadata(): Promise<Metadata> {
+  const market = await getRequestMarket();
+  return {
+    title: { absolute: TITLE },
     description: DESCRIPTION,
-    url: "/",
-    images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
-  },
-};
+    alternates: {
+      canonical: marketCanonical("/", market),
+      languages: hreflangAlternates("/"),
+    },
+    openGraph: {
+      title: TITLE,
+      description: DESCRIPTION,
+      url: marketPath("/", market),
+      images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
+    },
+  };
+}
 
 const FEATURED_SLUGS = [
   "peter-millar-perth-performance-quarter-zip",
@@ -76,11 +85,13 @@ function RouteLink({ href, label, dark = false }: { href: string; label: string;
 }
 
 export default async function HomePage() {
+  const market = await getRequestMarket();
   const [leadGuide, ...guides] = getAllGuides().slice(0, 5);
-  const products = await getPublishedProducts();
-  const FEATURED = await getPublishedProductsBySlugs(FEATURED_SLUGS);
-  const MENS = await getPublishedProductsBySlugs(MENS_SLUGS);
-  const WOMENS = await getPublishedProductsBySlugs(WOMENS_SLUGS);
+  const products = await getPublishedProducts(market);
+  const FEATURED = await getPublishedProductsBySlugs(FEATURED_SLUGS, market);
+  const MENS = await getPublishedProductsBySlugs(MENS_SLUGS, market);
+  const WOMENS = await getPublishedProductsBySlugs(WOMENS_SLUGS, market);
+  const p = (path: string) => marketPath(path, market);
   const WINTER = products
     .filter((product) => product.categories.includes("winter") && product.warmthRating >= 4)
     .sort((a, b) => b.warmthRating - a.warmthRating)
@@ -97,7 +108,7 @@ export default async function HomePage() {
               Four good places to start
             </h2>
             <Link
-              href="/best-golf-quarter-zips/"
+              href={p("/best-golf-quarter-zips/")}
               className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-fairway-700 hover:text-navy-950"
             >
               See all our top picks
@@ -113,7 +124,7 @@ export default async function HomePage() {
                   product={product}
                   initialColorway={FEATURED_COLORWAYS[product.slug]}
                 />
-                <Link href={`/products/${product.slug}/`} prefetch={false} className="group mt-4 block">
+                <Link href={p(`/products/${product.slug}/`)} prefetch={false} className="group mt-4 block">
                   <span className="flex justify-between gap-4 text-sm text-slate-600">
                     <span>{product.brandName}</span>
                     <span className="font-semibold tabular-nums text-navy-950">{formatProductPrice(product)}</span>
@@ -157,7 +168,7 @@ export default async function HomePage() {
             </p>
             <ProductRows products={MENS} />
             <div>
-              <RouteLink href="/best-mens-golf-quarter-zips/" label="Shop men's quarter zips" />
+              <RouteLink href={p("/best-mens-golf-quarter-zips/")} label="Shop men's quarter zips" />
             </div>
           </div>
         </div>
@@ -175,7 +186,7 @@ export default async function HomePage() {
             </p>
             <ProductRows products={WOMENS} />
             <div>
-              <RouteLink href="/best-womens-golf-quarter-zips/" label="Shop women's quarter zips" />
+              <RouteLink href={p("/best-womens-golf-quarter-zips/")} label="Shop women's quarter zips" />
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -211,7 +222,7 @@ export default async function HomePage() {
               The warmest quarter zips we track, all rated four or five out of five for warmth.
               Enough to keep you playing when the course is quiet.
             </p>
-            <RouteLink href="/golf-quarter-zips-for-winter/" label="Shop winter layers" dark />
+            <RouteLink href={p("/golf-quarter-zips-for-winter/")} label="Shop winter layers" dark />
           </div>
           <ProductRows products={WINTER} dark />
         </div>
@@ -224,7 +235,7 @@ export default async function HomePage() {
               Latest guides
             </h2>
             <Link
-              href="/guides/"
+              href={p("/guides/")}
               className="inline-flex items-center gap-2 py-2 text-sm font-semibold text-fairway-700 hover:text-navy-950"
             >
               Read all guides
@@ -288,13 +299,13 @@ export default async function HomePage() {
               checked on {SITE_CONFIG.lastCatalogVerification}.
             </p>
             <p className="flex flex-wrap gap-x-8 gap-y-3 pt-2 text-sm font-semibold">
-              <Link href="/about/" className="py-1 text-fairway-700 hover:text-navy-950">
+              <Link href={p("/about/")} className="py-1 text-fairway-700 hover:text-navy-950">
                 How we research
               </Link>
-              <Link href="/products/" className="py-1 text-fairway-700 hover:text-navy-950">
+              <Link href={p("/products/")} className="py-1 text-fairway-700 hover:text-navy-950">
                 Compare all {products.length} models
               </Link>
-              <Link href="/brands/" className="py-1 text-fairway-700 hover:text-navy-950">
+              <Link href={p("/brands/")} className="py-1 text-fairway-700 hover:text-navy-950">
                 Browse brands
               </Link>
             </p>

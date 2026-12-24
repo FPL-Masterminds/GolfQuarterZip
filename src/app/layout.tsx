@@ -5,6 +5,9 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { MarketProvider } from "@/lib/market/context";
+import { htmlLang, openGraphLocale } from "@/lib/market/locale";
+import { getRequestMarket } from "@/lib/market/server";
 import { buildOrganizationSchema, buildWebsiteSchema } from "@/lib/schema";
 import "./globals.css";
 
@@ -39,7 +42,7 @@ export const metadata: Metadata = {
   description: SITE_CONFIG.description,
   openGraph: {
     type: "website",
-    locale: "en_US",
+    locale: "en_GB",
     url: SITE_CONFIG.url,
     siteName: SITE_CONFIG.name,
     title: "GolfQuarterZip.com — Independent Guide to the Best Golf Quarter-Zips",
@@ -65,14 +68,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const market = await getRequestMarket();
+  const lang = htmlLang(market);
+  const ogLocale = openGraphLocale(market);
+
   return (
     <html
-      lang="en-US"
+      lang={lang}
       className={`${newsreader.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       {/* Browser extensions (e.g. Feedly) add attributes to <body> before React hydrates. */}
@@ -87,13 +94,15 @@ export default function RootLayout({
           Skip to main content
         </a>
         <JsonLd data={buildOrganizationSchema()} />
-        <JsonLd data={buildWebsiteSchema()} />
+        <JsonLd data={buildWebsiteSchema(market)} />
         <GoogleAnalytics />
-        <Header />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+        <MarketProvider market={market}>
+          <Header />
+          <main id="main-content" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+        </MarketProvider>
       </body>
     </html>
   );

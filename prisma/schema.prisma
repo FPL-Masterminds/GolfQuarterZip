@@ -31,6 +31,16 @@ model Product {
   affiliateUrl     String?
   priceAmount      Float?
   priceCurrency    String?
+  availabilityUk   String?
+  retailerUrlUk    String?
+  asinUs           String?            @unique
+  amazonUsUrl      String?
+  affiliateUrlUs   String?
+  priceAmountUs    Float?
+  availabilityUs   String?
+  retailerUrlUs    String?
+  lastVerifiedDateUs String?
+  sourceNoteUs     String?
   description      String?
   imageUrl         String?
   imageSource      String?

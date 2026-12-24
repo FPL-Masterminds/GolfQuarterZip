@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { Check, Minus, ArrowUpRight } from "lucide-react";
 import type { ProductRecord } from "@/data/products";
-import { formatProductPrice } from "@/lib/price";
+import { formatProductPrice, formatProductPriceReference } from "@/lib/price";
+import { marketPath } from "@/lib/market/paths";
+import type { PublicMarket } from "@/lib/market/types";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
 import { ProductGarmentPlate } from "./ProductGarmentPlate";
 import { AffiliateButton } from "./AffiliateButton";
 
 interface ProductCardProps {
   product: ProductRecord;
+  market?: PublicMarket;
   awardOverride?: string;
   placement?: string;
   showProsCons?: boolean;
@@ -15,6 +18,7 @@ interface ProductCardProps {
 
 export function ProductCard({
   product,
+  market = "UK",
   awardOverride,
   placement = "product_card",
   showProsCons = true,
@@ -62,7 +66,7 @@ export function ProductCard({
             <div>
               {product.brandSlug ? (
                 <Link
-                  href={`/brands/${product.brandSlug}/`}
+                  href={marketPath(`/brands/${product.brandSlug}/`, market)}
                   prefetch={false}
                   className="font-mono text-[11px] uppercase tracking-[0.14em] text-fairway-700 hover:text-navy-950 transition-colors"
                 >
@@ -75,7 +79,7 @@ export function ProductCard({
               )}
               <h3 className="font-serif text-xl font-medium text-navy-950 leading-snug mt-0.5">
                 <Link
-                  href={`/products/${product.slug}/`}
+                  href={marketPath(`/products/${product.slug}/`, market)}
                   prefetch={false}
                   className="hover:text-fairway-700 transition-colors"
                 >
@@ -88,7 +92,7 @@ export function ProductCard({
                 {formatProductPrice(product)}
               </div>
               <div className="font-mono text-[10px] uppercase tracking-wider text-slate-600">
-                Ref. MSRP
+                {formatProductPriceReference(product, market)}
               </div>
             </div>
           </div>

@@ -1,36 +1,46 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPublishedProducts } from "@/lib/catalog";
+import { getRequestMarket } from "@/lib/market/server";
+import { marketPath } from "@/lib/market/paths";
+import { hreflangAlternates, marketCanonical } from "@/lib/market/seo";
 import { SITE_CONFIG } from "@/config/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DisclosureBanner } from "@/components/DisclosureBanner";
 import { ComparisonMatrix } from "@/components/ComparisonMatrix";
 import { ProductCard } from "@/components/ProductCard";
 
-export const metadata: Metadata = {
-  title: "All 23 Verified Golf Quarter-Zips Compared (2026 Catalog)",
-  description:
-    "Filter and compare all 23 verified men's and women's golf quarter-zips across Peter Millar, FootJoy, Under Armour, Nike, adidas, PUMA, TravisMathew, Callaway, Galvin Green, Zero Restriction, and MAELREG.",
-  alternates: { canonical: "/products/" },
-  openGraph: {
-    title: "All 23 Verified Golf Quarter-Zips Compared | GolfQuarterZip.com",
+export async function generateMetadata(): Promise<Metadata> {
+  const market = await getRequestMarket();
+  return {
+    title: "All 23 Verified Golf Quarter-Zips Compared (2026 Catalog)",
     description:
-      "Interactive comparison matrix of verified fabrics, fit profiles, warmth levels, and official US reference MSRPs across 23 flagship golf quarter-zips.",
-    url: "/products/",
-    images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
-  },
-};
+      "Filter and compare all 23 verified men's and women's golf quarter-zips across Peter Millar, FootJoy, Under Armour, Nike, adidas, PUMA, TravisMathew, Callaway, Galvin Green, Zero Restriction, and MAELREG.",
+    alternates: {
+      canonical: marketCanonical("/products/", market),
+      languages: hreflangAlternates("/products/"),
+    },
+    openGraph: {
+      title: "All 23 Verified Golf Quarter-Zips Compared | GolfQuarterZip.com",
+      description:
+        "Interactive comparison matrix of verified fabrics, fit profiles, warmth levels, and reference prices across 23 flagship golf quarter-zips.",
+      url: marketPath("/products/", market),
+      images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
+    },
+  };
+}
 
 export default async function ProductsCatalogPage() {
-  const PRODUCTS = await getPublishedProducts();
+  const market = await getRequestMarket();
+  const PRODUCTS = await getPublishedProducts(market);
   return (
     <>
       <section className="bg-white border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <Breadcrumbs
             items={[
-              { name: "Home", href: "/" },
-              { name: "All Verified Models", href: "/products/" },
+              { name: "Home", href: marketPath("/", market) },
+              { name: "All Verified Models", href: marketPath("/products/", market) },
             ]}
           />
           <div className="max-w-3xl space-y-4">
@@ -49,7 +59,7 @@ export default async function ProductsCatalogPage() {
               {SITE_CONFIG.categoryNav.map((cat) => (
                 <Link
                   key={cat.href}
-                  href={cat.href}
+                  href={marketPath(cat.href, market)}
                   className="px-3 py-1.5 text-xs font-medium bg-paper-50 border border-stone-200 text-navy-900 hover:border-navy-900/40 transition-colors"
                 >
                   {cat.label}
@@ -67,8 +77,9 @@ export default async function ProductsCatalogPage() {
         {/* Interactive Full-Catalog Matrix */}
         <ComparisonMatrix
           products={PRODUCTS}
+          market={market}
           title="Interactive Quarter-Zip Specification Ledger"
-          subtitle="Filter by gender, weight class, budget, or weather protection—or sort by verified MSRP and warmth."
+          subtitle="Filter by gender, weight class, budget, or weather protection—or sort by verified reference price and warmth."
           enableFilters
           placement="catalog_matrix"
         />
@@ -89,6 +100,7 @@ export default async function ProductsCatalogPage() {
               <ProductCard
                 key={product.id}
                 product={product}
+                market={market}
                 placement="catalog_grid"
               />
             ))}

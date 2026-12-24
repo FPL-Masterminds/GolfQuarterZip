@@ -4,6 +4,8 @@ import { isPublicationStatus, type PublicationStatus } from "@/lib/admin/categor
 import {
   IMPORT_CSV_FIELDS,
   asinFromRow,
+  asinUsFromRow,
+  amazonUsUrlFromRow,
   derivedSlugFromRow,
   diffImportFields,
   mergePartialInput,
@@ -19,17 +21,23 @@ import { findDuplicate, saveProduct } from "@/lib/admin/save-product";
 async function lookupImportMatch(csvSlug: string, partial: ReturnType<typeof parseCsvRowToPartial>["partial"]) {
   const asin = asinFromRow(partial);
   const amazonUkUrl = partial.amazonUkUrl.trim() || null;
+  const asinUs = asinUsFromRow(partial);
+  const amazonUsUrl = amazonUsUrlFromRow(partial);
   const derived = derivedSlugFromRow(partial);
 
   const bySlug = csvSlug ? await prisma.product.findUnique({ where: { slug: csvSlug } }) : null;
   const byAsin = asin ? await prisma.product.findFirst({ where: { asin } }) : null;
   const byUrl = amazonUkUrl ? await prisma.product.findFirst({ where: { amazonUkUrl } }) : null;
+  const byAsinUs = asinUs ? await prisma.product.findFirst({ where: { asinUs } }) : null;
+  const byUsUrl = amazonUsUrl ? await prisma.product.findFirst({ where: { amazonUsUrl } }) : null;
   const byDerived = derived ? await prisma.product.findUnique({ where: { slug: derived } }) : null;
 
   return resolveImportMatch({
     slug: bySlug,
     asin: byAsin,
     amazonUkUrl: byUrl,
+    asinUs: byAsinUs,
+    amazonUsUrl: byUsUrl,
     derivedSlug: byDerived,
   });
 }
@@ -75,9 +83,15 @@ export async function buildImportPreview(
       });
       const { changed, unchanged } = diffImportFields(baseline, merged, touched);
 
+      const hasChanges = changed.length > 0;
+      let intent: "update" | "skip" | "invalid";
+      if (checked.errors.length > 0) intent = "invalid";
+      else if (!hasChanges) intent = "skip";
+      else intent = "update";
+
       previewRows.push({
         row: index + 2,
-        intent: checked.errors.length > 0 ? ("invalid" as const) : ("update" as const),
+        intent,
         errors: checked.errors,
         matched: {
           id: match.product.id,
@@ -89,7 +103,7 @@ export async function buildImportPreview(
         changed,
         unchanged,
         touched: [...touched],
-        hasChanges: changed.length > 0,
+        hasChanges,
         duplicateId: match.product.id,
       });
       continue;
@@ -102,11 +116,17 @@ export async function buildImportPreview(
       partialUpdate: false,
       publishingNew: importStatus === "published",
     });
+    const unmatchedErrors = [...checked.errors];
+    if (csvSlug) {
+      unmatchedErrors.unshift(`No catalogue product with slug "${csvSlug}".`);
+    } else if (touched.size > 0) {
+      unmatchedErrors.unshift("No matching product for the provided identifiers.");
+    }
 
     previewRows.push({
       row: index + 2,
-      intent: checked.errors.length > 0 ? ("invalid" as const) : ("create" as const),
-      errors: checked.errors,
+      intent: unmatchedErrors.length > 0 ? ("invalid" as const) : ("create" as const),
+      errors: unmatchedErrors,
       matched: null,
       matchedBy: null,
       changed: [],
@@ -146,8 +166,12 @@ export async function POST(request: Request) {
   const imported = [];
   const rejected = [];
   for (const row of result.rows) {
-    if (row.intent === "invalid") {
-      rejected.push({ row: row.row, reason: row.errors.join(" ") });
+    if (row.intent === "invalid" || row.intent === "skip") {
+      if (row.intent === "skip") {
+        rejected.push({ row: row.row, reason: "No fields to change (skipped)." });
+      } else {
+        rejected.push({ row: row.row, reason: row.errors.join(" ") });
+      }
       continue;
     }
 
@@ -213,6 +237,8 @@ export async function POST(request: Request) {
       const duplicate = await findDuplicate({
         asin: checked.value?.asin ?? null,
         amazonUkUrl: checked.value?.amazonUkUrl ?? null,
+        asinUs: checked.value?.usCommerce.asinUs ?? null,
+        amazonUsUrl: checked.value?.usCommerce.amazonUsUrl ?? null,
         slug: checked.value?.slug ?? "",
       });
       if (duplicate) {

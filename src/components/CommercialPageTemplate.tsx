@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import type { CommercialPageConfig } from "@/data/commercial-pages";
 import { getPublishedProductsBySlugs } from "@/lib/catalog";
+import type { PublicMarket } from "@/lib/market/types";
+import { marketPath } from "@/lib/market/paths";
 import { getGuidesBySlugs } from "@/lib/guides";
 import { buildArticleSchema, buildFaqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -12,10 +14,15 @@ import { JsonLd } from "./JsonLd";
 
 export async function CommercialPageTemplate({
   config,
+  market = "UK",
 }: {
   config: CommercialPageConfig;
+  market?: PublicMarket;
 }) {
-  const products = await getPublishedProductsBySlugs(config.picks.map((p) => p.productSlug));
+  const products = await getPublishedProductsBySlugs(
+    config.picks.map((p) => p.productSlug),
+    market,
+  );
   const awardMap = new Map(
     config.picks.map((p) => [p.productSlug, { award: p.awardLabel, verdict: p.verdict }])
   );
@@ -27,7 +34,7 @@ export async function CommercialPageTemplate({
         data={buildArticleSchema({
           title: config.h1,
           description: config.metaDescription,
-          url: `/${config.slug}/`,
+          url: marketPath(`/${config.slug}/`, market),
           image: config.heroImage,
           publishedAt: config.updatedAt,
           updatedAt: config.updatedAt,
@@ -40,8 +47,8 @@ export async function CommercialPageTemplate({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <Breadcrumbs
             items={[
-              { name: "Home", href: "/" },
-              { name: config.navLabel, href: `/${config.slug}/` },
+              { name: "Home", href: marketPath("/", market) },
+              { name: config.navLabel, href: marketPath(`/${config.slug}/`, market) },
             ]}
           />
 
@@ -102,6 +109,7 @@ export async function CommercialPageTemplate({
 
         {/* Side-by-Side Comparison Matrix right near the top */}
         <ComparisonMatrix
+          market={market}
           products={products}
           title={`${config.navLabel}: Side-by-Side Comparison`}
           subtitle="Verified fiber blends, fit cuts, warmth ratings, and official US reference MSRPs."
@@ -126,6 +134,7 @@ export async function CommercialPageTemplate({
                 <ProductCard
                   key={product.id}
                   product={product}
+                  market={market}
                   awardOverride={info?.award}
                   placement={`commercial_${config.slug}_card`}
                 />

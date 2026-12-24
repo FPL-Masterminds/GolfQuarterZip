@@ -190,7 +190,15 @@ export function buildMerchantUrl(
 ): string {
   if (merchant === "amazon" && amazonOptions) {
     if (amazonOptions.affiliateUrl) return amazonOptions.affiliateUrl;
-    return buildAmazonUrl(amazonOptions);
+    const market =
+      amazonOptions.market === "US" || amazonOptions.market === "UK" || amazonOptions.market === "CA"
+        ? amazonOptions.market
+        : SITE_CONFIG.defaultMarket;
+    return buildAmazonUrl({
+      asin: amazonOptions.asin,
+      searchQuery: amazonOptions.searchQuery,
+      market,
+    });
   }
 
   const partner = AFFILIATE_PARTNERS[merchant];

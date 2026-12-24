@@ -1,5 +1,24 @@
 import type { AffiliateMerchant } from "@/config/affiliates";
 
+export interface MarketPricePresentation {
+  formatted: string | null;
+  qualifier: "RRP" | "MSRP" | null;
+  /** True when price is verified live commerce for this market (Amazon/retailer research). */
+  verified: boolean;
+  /** Manufacturer reference MSRP/RRP — shown but not treated as live commerce. */
+  referenceOnly?: boolean;
+  currency: "GBP" | "USD" | null;
+  amount: number | null;
+}
+
+export interface ProductEditorialSlice {
+  shortSummary: string;
+  bestFor: string;
+  editorialAssessment: string;
+  pros: string[];
+  cons: string[];
+}
+
 export type GarmentSilhouette =
   | "classic"
   | "tailored"
@@ -44,9 +63,17 @@ export interface ProductRecord {
     | "Wind & Water Resistant"
     | "15,000mm Waterproof";
   msrpUsd: number;
+  /** Canonical US manufacturer MSRP from seed/editorial; not overwritten by UK GBP imports. */
+  referenceMsrpUsd?: number;
   msrpLabel: string;
+  editorialByMarket?: {
+    uk?: Partial<ProductEditorialSlice>;
+    us?: Partial<ProductEditorialSlice>;
+  };
   /** Set only when a published price is in pounds. Existing records stay in dollars. */
   priceCurrency?: "USD" | "GBP";
+  /** Resolved at read time for the active market (never converted across currencies). */
+  marketPrice?: MarketPricePresentation;
   priceTier: "Budget" | "Mid-Tier" | "Premium" | "Technical Luxury";
   fabricComposition: string;
   fitProfile: string;

@@ -1,5 +1,8 @@
 import { SITE_CONFIG } from "@/config/site";
 import type { ProductRecord } from "@/data/products";
+import type { PublicMarket } from "@/lib/market/types";
+import { htmlLang } from "@/lib/market/locale";
+import { marketCanonical } from "@/lib/market/seo";
 
 export interface BreadcrumbItem {
   name: string;
@@ -22,14 +25,14 @@ export function buildOrganizationSchema() {
   };
 }
 
-export function buildWebsiteSchema() {
+export function buildWebsiteSchema(market: PublicMarket = "UK") {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_CONFIG.name,
     url: SITE_CONFIG.url,
     description: SITE_CONFIG.description,
-    inLanguage: SITE_CONFIG.language,
+    inLanguage: htmlLang(market),
   };
 }
 
@@ -109,7 +112,19 @@ export function buildFaqSchema(faqs: { question: string; answer: string }[]) {
  * Strictly factual Product JSON-LD containing verified manufacturer properties only.
  * Intentionally omits fabricated AggregateRating or Review nodes.
  */
-export function buildProductSchema(product: ProductRecord) {
+export function buildProductSchema(product: ProductRecord, market: PublicMarket = "UK") {
+  const offers =
+    product.marketPrice?.verified &&
+    !product.marketPrice.referenceOnly &&
+    product.marketPrice.amount != null
+      ? {
+          "@type": "Offer",
+          price: product.marketPrice.amount,
+          priceCurrency: product.marketPrice.currency ?? (market === "UK" ? "GBP" : "USD"),
+          availability: "https://schema.org/OnlineOnly",
+        }
+      : undefined;
+
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -126,7 +141,9 @@ export function buildProductSchema(product: ProductRecord) {
       "@type": "PeopleAudience",
       suggestedGender: product.gender === "women" ? "female" : "male",
     },
-    url: `${SITE_CONFIG.url}/products/${product.slug}/`,
+    inLanguage: htmlLang(market),
+    url: marketCanonical(`/products/${product.slug}/`, market),
+    ...(offers ? { offers } : {}),
     ...(product.authorizedImageUrl
       ? { image: [product.authorizedImageUrl] }
       : {}),

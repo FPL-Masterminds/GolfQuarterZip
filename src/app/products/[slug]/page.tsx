@@ -18,7 +18,10 @@ import {
 } from "@/lib/catalog";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
 import { buildProductSchema } from "@/lib/schema";
-import { formatProductPrice } from "@/lib/price";
+import { formatProductPrice, formatProductPriceReference } from "@/lib/price";
+import { marketPath } from "@/lib/market/paths";
+import { hreflangAlternates, marketCanonical } from "@/lib/market/seo";
+import { getRequestMarket } from "@/lib/market/server";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DisclosureBanner } from "@/components/DisclosureBanner";
 import { ProductGarmentPlate } from "@/components/ProductGarmentPlate";
@@ -41,7 +44,8 @@ export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = await getPublishedProductBySlug(slug);
+  const market = await getRequestMarket();
+  const product = await getPublishedProductBySlug(slug, market);
   if (!product) {
     return { title: "Product Not Found" };
   }
@@ -50,15 +54,19 @@ export async function generateMetadata({
   const rawDesc = `Verified ${product.brandName} ${product.name} specs: ${product.fabricComposition}, ${product.sizeRun} sizing, ${product.weatherProtection}, and ${product.msrpLabel}.`;
   const description =
     rawDesc.length > 160 ? `${rawDesc.slice(0, 157).trimEnd()}...` : rawDesc;
+  const canonicalPath = marketCanonical(`/products/${product.slug}/`, market);
 
   return {
     title,
     description,
-    alternates: { canonical: `/products/${product.slug}/` },
+    alternates: {
+      canonical: canonicalPath,
+      languages: hreflangAlternates(`/products/${product.slug}/`),
+    },
     openGraph: {
       title,
       description,
-      url: `/products/${product.slug}/`,
+      url: marketPath(`/products/${product.slug}/`, market),
       images: product.authorizedImageUrl
         ? [{ url: product.authorizedImageUrl, width: 1200, height: 630 }]
         : [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
@@ -68,7 +76,8 @@ export async function generateMetadata({
 
 export default async function ProductProfilePage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = await getPublishedProductBySlug(slug);
+  const market = await getRequestMarket();
+  const product = await getPublishedProductBySlug(slug, market);
   if (!product) {
     notFound();
   }
@@ -90,29 +99,32 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
       )
     : null;
 
-  const alternatives = await getPublishedProductsBySlugs(product.alternativeSlugs);
-  const catalogueSize = (await getPublishedProducts()).length;
+  const alternatives = await getPublishedProductsBySlugs(product.alternativeSlugs, market);
+  const catalogueSize = (await getPublishedProducts(market)).length;
 
   return (
     <>
-      <JsonLd data={buildProductSchema(product)} />
+      <JsonLd data={buildProductSchema(product, market)} />
 
       {/* Product Masthead */}
       <section className="bg-white border-b border-stone-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
           <Breadcrumbs
             items={[
-              { name: "Home", href: "/" },
-              { name: "All Models", href: "/products/" },
+              { name: "Home", href: marketPath("/", market) },
+              { name: "All Models", href: marketPath("/products/", market) },
               ...(product.brandSlug
                 ? [
                     {
                       name: product.brandName,
-                      href: `/brands/${product.brandSlug}/`,
+                      href: marketPath(`/brands/${product.brandSlug}/`, market),
                     },
                   ]
                 : []),
-              { name: product.name, href: `/products/${product.slug}/` },
+              {
+                name: product.name,
+                href: marketPath(`/products/${product.slug}/`, market),
+              },
             ]}
           />
 
@@ -173,7 +185,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                 <div>
                   {product.brandSlug ? (
                     <Link
-                      href={`/brands/${product.brandSlug}/`}
+                      href={marketPath(`/brands/${product.brandSlug}/`, market)}
                       className="font-mono text-xs uppercase tracking-[0.16em] text-fairway-700 hover:text-navy-950 transition-colors"
                     >
                       {product.brandName}
@@ -201,14 +213,11 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                       {formatProductPrice(product)}
                     </span>
                     <span className="font-mono text-xs uppercase tracking-wider text-slate-600">
-                      Ref. US MSRP
-                      {product.msrpLabel.includes("(")
-                        ? ` ${product.msrpLabel.slice(product.msrpLabel.indexOf("("))}`
-                        : ""}
+                      {formatProductPriceReference(product, market)}
                     </span>
                   </div>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-slate-600">
-                    Specs &amp; MSRP Verified {product.lastVerifiedDate}
+                    Specs verified {product.lastVerifiedDate}
                   </span>
                 </div>
 
@@ -254,10 +263,16 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                 </div>
 
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  Displayed price reflects verified Manufacturer Suggested Retail
-                  Price (MSRP), not live Amazon or third-party promotional pricing.
-                  Click any merchant link above to check real-time pricing, colorways,
-                  and size stock.
+                  {product.marketPrice?.referenceOnly
+                    ? "Displayed figure is manufacturer MSRP from our catalogue research—not a verified live US retail or Amazon price."
+                    : product.marketPrice?.verified
+                      ? market === "UK"
+                        ? "Displayed price is a verified UK reference RRP from our catalogue research—not a live Amazon or promotional price."
+                        : "Displayed price is a verified US manufacturer MSRP—not a live Amazon or promotional price."
+                      : market === "UK"
+                        ? "We have not yet verified a UK reference price for this model. Use retailer links for current GBP pricing."
+                        : "We have not verified a live US retail price for this model. Use retailer links for current USD pricing."}{" "}
+                  Click any merchant link to check real-time availability.
                 </p>
               </div>
 
@@ -477,7 +492,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                 official manufacturer product pages and separated from our analytical
                 assessment.{" "}
                 <Link
-                  href="/about/"
+                  href={marketPath("/about/", market)}
                   className="text-fairway-700 underline underline-offset-2"
                 >
                   Read our research methodology
@@ -501,7 +516,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                 </h2>
               </div>
               <Link
-                href="/products/"
+                href={marketPath("/products/", market)}
                 className="text-xs font-semibold uppercase tracking-wider text-navy-900 hover:text-fairway-700"
               >
                 Compare All {catalogueSize} Models →
@@ -512,6 +527,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                 <ProductCard
                   key={alt.id}
                   product={alt}
+                  market={market}
                   placement="product_alternatives"
                 />
               ))}

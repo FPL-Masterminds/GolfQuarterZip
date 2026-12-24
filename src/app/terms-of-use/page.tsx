@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/config/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { hreflangAlternates } from "@/lib/market/seo";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
   description:
     "Terms of use, specification accuracy notices, external retailer disclaimers, and trademark attributions for GolfQuarterZip.com.",
-  alternates: { canonical: "/terms-of-use/" },
+  alternates: {
+    canonical: "/terms-of-use/",
+    languages: hreflangAlternates("/terms/"),
+  },
 };
 
 export default function TermsOfUsePage() {

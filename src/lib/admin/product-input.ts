@@ -9,6 +9,7 @@ import {
   validateUkAffiliateUrl,
 } from "@/lib/admin/amazon";
 import { ADMIN_CATEGORIES, isPublicationStatus, type PublicationStatus } from "@/lib/admin/categories";
+import { validateUsCommerce, type ValidatedUsCommerce } from "@/lib/admin/product-input-us";
 
 export interface ProductInput {
   name: string;
@@ -16,11 +17,27 @@ export interface ProductInput {
   asin: string;
   amazonUkUrl: string;
   affiliateUrl: string;
+  availabilityUk: string;
+  retailerUrlUk: string;
   categories: string[];
   gender: string;
   price: string;
   priceCurrency: string;
+  asinUs: string;
+  amazonUsUrl: string;
+  affiliateUrlUs: string;
+  priceUs: string;
+  availabilityUs: string;
+  retailerUrlUs: string;
+  sourceNoteUs: string;
+  lastVerifiedDateUs: string;
   description: string;
+  shortSummaryUk: string;
+  shortSummaryUs: string;
+  bestForUk: string;
+  bestForUs: string;
+  editorialAssessmentUk: string;
+  editorialAssessmentUs: string;
   imageUrl: string;
   imageSource: string;
   attributes: string;
@@ -62,6 +79,9 @@ export interface ValidatedProduct {
   weightClass: ProductRecord["weightClass"] | null;
   fitProfile: string | null;
   sizeRun: string | null;
+  availabilityUk: string | null;
+  retailerUrlUk: string | null;
+  usCommerce: ValidatedUsCommerce;
 }
 
 const ALLOWED_IMAGE_SOURCES = new Set([
@@ -110,19 +130,19 @@ export function validateProductInput(
   let asin = input.asin.trim() ? normaliseAsin(input.asin) : "";
   const pasted = input.amazonUkUrl.trim() || input.asin.trim();
   if (!asin && pasted && (!partial || asinTouched)) asin = asinFromAmazonUrl(pasted) ?? "";
-  if (asin && !isAsin(asin) && (!partial || asinTouched)) errors.push("ASIN must be 10 letters or numbers.");
+  if (asin && !isAsin(asin) && (!partial || asinTouched)) errors.push("[UK] ASIN must be 10 letters or numbers.");
 
   let amazonUkUrl = input.amazonUkUrl.trim();
   if (amazonUkUrl && (!partial || isTouched("amazonUkUrl") || isTouched("asin"))) {
     const fromUrl = asinFromAmazonUrl(amazonUkUrl);
-    if (!fromUrl) errors.push("Amazon URL must be a product address containing an ASIN.");
-    else if (asin && fromUrl !== asin) errors.push("Amazon URL and ASIN do not match.");
+    if (!fromUrl) errors.push("[UK] Amazon URL must be a product address containing an ASIN.");
+    else if (asin && fromUrl !== asin) errors.push("[UK] Amazon URL and ASIN do not match.");
     else asin = fromUrl;
     try {
       const host = new URL(amazonUkUrl).hostname.replace(/^www\./, "");
-      if (host !== "amazon.co.uk") errors.push("Amazon product URL must be on amazon.co.uk.");
+      if (host !== "amazon.co.uk") errors.push("[UK] Amazon product URL must be on amazon.co.uk.");
     } catch {
-      errors.push("Amazon product URL is not a valid web address.");
+      errors.push("[UK] Amazon product URL is not a valid web address.");
     }
   } else if (asin && (!partial || asinTouched)) {
     amazonUkUrl = canonicalUkProductUrl(asin);
@@ -138,10 +158,13 @@ export function validateProductInput(
     (!partial || isTouched("affiliateUrl") || isTouched("asin") || isTouched("amazonUkUrl"))
   ) {
     const problem = validateUkAffiliateUrl(affiliateUrl, asin);
-    if (problem) errors.push(problem);
+    if (problem) errors.push(`[UK] ${problem}`);
   } else if (affiliateUrl && !asin && (!partial || isTouched("affiliateUrl"))) {
-    errors.push("An affiliate URL needs a matching ASIN.");
+    errors.push("[UK] An affiliate URL needs a matching ASIN.");
   }
+
+  const usChecked = validateUsCommerce(input, { partial, touched });
+  errors.push(...usChecked.errors);
 
   const categories = input.categories.filter((category) =>
     ADMIN_CATEGORIES.some((item) => item.id === category),
@@ -214,12 +237,35 @@ export function validateProductInput(
   }
 
   const requirePublication = (options?.publishing || status === "published") && !partial;
+  const hasUkCommerce =
+    Boolean(asin && affiliateUrl && priceAmount != null && priceCurrency) &&
+    Boolean(input.sourceNote.trim() && input.lastVerifiedDate.trim());
+  const hasUsCommerce =
+    Boolean(
+      usChecked.value?.asinUs &&
+        usChecked.value?.affiliateUrlUs &&
+        usChecked.value?.priceAmountUs != null &&
+        input.sourceNoteUs.trim() &&
+        input.lastVerifiedDateUs.trim(),
+    );
   if (requirePublication) {
-    if (!asin) errors.push("A published product needs an ASIN.");
-    if (!affiliateUrl) errors.push("A published product needs an affiliate URL.");
-    if (!input.sourceNote.trim()) errors.push("Record where the product information came from.");
-    if (!input.lastVerifiedDate.trim()) errors.push("A published product needs a verification date.");
-    if (priceAmount === null) errors.push("A published product needs a verified price. Leave it unpublished if the price is unknown.");
+    if (!asin && !usChecked.value?.asinUs) errors.push("A published product needs at least one market ASIN.");
+    if (!affiliateUrl && !usChecked.value?.affiliateUrlUs) {
+      errors.push("A published product needs at least one affiliate URL.");
+    }
+    if (!hasUkCommerce && !hasUsCommerce) {
+      errors.push(
+        "A published product needs verified commerce in at least one market (ASIN, affiliate, price, verification date, and source note for that market).",
+      );
+    }
+    if (asin && affiliateUrl && priceAmount != null && priceCurrency) {
+      if (!input.sourceNote.trim()) errors.push("[UK] Record where the UK product information came from.");
+      if (!input.lastVerifiedDate.trim()) errors.push("[UK] A published UK price needs a verification date.");
+    }
+    if (usChecked.value?.asinUs && usChecked.value?.affiliateUrlUs && usChecked.value.priceAmountUs != null) {
+      if (!input.sourceNoteUs.trim()) errors.push("[US] Record where the US product information came from.");
+      if (!input.lastVerifiedDateUs.trim()) errors.push("[US] A published US price needs a verification date.");
+    }
     if (!input.fabricComposition.trim()) errors.push("A published product needs a verified fabric composition.");
     if (warmth === null) errors.push("A published product needs a verified warmth rating.");
     if (!input.temperatureRange.trim()) errors.push("A published product needs a verified temperature range.");
@@ -321,15 +367,83 @@ export function validateProductInput(
       weightClass: resolvedWeight,
       fitProfile: input.fitProfile.trim() || null,
       sizeRun: input.sizeRun.trim() || null,
+      availabilityUk: input.availabilityUk.trim() || null,
+      retailerUrlUk: input.retailerUrlUk.trim() || null,
+      usCommerce:
+        usChecked.value ?? {
+          asinUs: null,
+          amazonUsUrl: null,
+          affiliateUrlUs: null,
+          priceAmountUs: null,
+          availabilityUs: null,
+          retailerUrlUs: null,
+          sourceNoteUs: null,
+          lastVerifiedDateUs: null,
+        },
     },
   };
 }
 
+export function buildEditorialByMarket(
+  input: Pick<
+    ProductInput,
+    | "shortSummaryUk"
+    | "shortSummaryUs"
+    | "bestForUk"
+    | "bestForUs"
+    | "editorialAssessmentUk"
+    | "editorialAssessmentUs"
+  >,
+  existing?: ProductRecord,
+): ProductRecord["editorialByMarket"] {
+  const uk = { ...existing?.editorialByMarket?.uk };
+  const us = { ...existing?.editorialByMarket?.us };
+  if (input.shortSummaryUk.trim()) uk.shortSummary = input.shortSummaryUk.trim();
+  if (input.bestForUk.trim()) uk.bestFor = input.bestForUk.trim();
+  if (input.editorialAssessmentUk.trim()) uk.editorialAssessment = input.editorialAssessmentUk.trim();
+  if (input.shortSummaryUs.trim()) us.shortSummary = input.shortSummaryUs.trim();
+  if (input.bestForUs.trim()) us.bestFor = input.bestForUs.trim();
+  if (input.editorialAssessmentUs.trim()) us.editorialAssessment = input.editorialAssessmentUs.trim();
+  const result: NonNullable<ProductRecord["editorialByMarket"]> = {};
+  if (Object.keys(uk).length) result.uk = uk;
+  if (Object.keys(us).length) result.us = us;
+  if (!Object.keys(result).length) return existing?.editorialByMarket;
+  return { ...existing?.editorialByMarket, ...result };
+}
+
 /** Builds the public record from verified admin fields. Blank optional facts stay blank. */
-export function toPublicRecord(id: string, value: ValidatedProduct, existing?: ProductRecord): ProductRecord {
-  const price = value.priceAmount ?? existing?.msrpUsd ?? 0;
-  const currency = value.priceCurrency ?? existing?.priceCurrency ?? "USD";
-  const symbol = currency === "GBP" ? "£" : "$";
+export function toPublicRecord(
+  id: string,
+  value: ValidatedProduct,
+  existing?: ProductRecord,
+  editorialInput?: Pick<
+    ProductInput,
+    | "shortSummaryUk"
+    | "shortSummaryUs"
+    | "bestForUk"
+    | "bestForUs"
+    | "editorialAssessmentUk"
+    | "editorialAssessmentUs"
+  >,
+): ProductRecord {
+  const ukGbpUpdate = value.priceCurrency === "GBP" && value.priceAmount != null;
+  const referenceMsrpUsd =
+    existing?.referenceMsrpUsd ??
+    (ukGbpUpdate && existing?.msrpUsd != null && existing.msrpUsd !== value.priceAmount
+      ? existing.msrpUsd
+      : value.priceCurrency === "USD" && value.priceAmount != null
+        ? value.priceAmount
+        : existing?.msrpUsd ?? 0);
+  const recordMsrpUsd =
+    ukGbpUpdate
+      ? referenceMsrpUsd
+      : value.priceCurrency === "USD" && value.priceAmount != null
+        ? value.priceAmount
+        : referenceMsrpUsd;
+  const editorialByMarket = editorialInput
+    ? buildEditorialByMarket(editorialInput, existing)
+    : existing?.editorialByMarket;
+
   return {
     id,
     slug: existing?.slug ?? value.slug,
@@ -342,9 +456,11 @@ export function toPublicRecord(id: string, value: ValidatedProduct, existing?: P
     warmthRating: value.warmthRating ?? existing?.warmthRating ?? 3,
     temperatureRange: value.temperatureRange ?? existing?.temperatureRange ?? "",
     weatherProtection: value.weatherProtection ?? existing?.weatherProtection ?? "Breathable Knit",
-    msrpUsd: price,
-    msrpLabel: `${symbol}${price}`,
-    priceCurrency: currency,
+    msrpUsd: recordMsrpUsd,
+    referenceMsrpUsd,
+    msrpLabel: `$${recordMsrpUsd} MSRP`,
+    priceCurrency: "USD",
+    editorialByMarket,
     priceTier: existing?.priceTier ?? (value.categories.includes("premium") ? "Premium" : value.categories.includes("affordable") ? "Budget" : "Mid-Tier"),
     fabricComposition: value.fabricComposition ?? existing?.fabricComposition ?? "",
     fitProfile: value.fitProfile ?? existing?.fitProfile ?? "",

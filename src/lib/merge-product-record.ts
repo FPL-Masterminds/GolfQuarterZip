@@ -1,29 +1,82 @@
 import type { Product } from "@/generated/prisma/client";
-import type { ProductRecord } from "@/data/products";
+import type { MarketPricePresentation, ProductRecord } from "@/data/products";
 import { buildUkAffiliateUrl } from "@/lib/admin/amazon";
+import { buildUsAffiliateUrl } from "@/lib/admin/amazon-us";
+import type { PublicMarket } from "@/lib/market/types";
+import { applyEditorialSlice } from "@/lib/market/editorial";
 
 function asProductRecord(value: unknown): ProductRecord {
   return value as ProductRecord;
 }
 
-function priceLabel(amount: number, currency: "USD" | "GBP"): string {
-  const symbol = currency === "GBP" ? "£" : "$";
-  return `${symbol}${amount} MSRP`;
+function ukPrice(row: Product): MarketPricePresentation {
+  if (row.priceCurrency === "GBP" && row.priceAmount != null) {
+    return {
+      formatted: `£${row.priceAmount}`,
+      qualifier: "RRP",
+      verified: true,
+      currency: "GBP",
+      amount: row.priceAmount,
+    };
+  }
+  return {
+    formatted: null,
+    qualifier: null,
+    verified: false,
+    currency: null,
+    amount: null,
+  };
+}
+
+function usPrice(row: Product, base: ProductRecord): MarketPricePresentation {
+  if (row.priceAmountUs != null) {
+    return {
+      formatted: `$${row.priceAmountUs}`,
+      qualifier: "MSRP",
+      verified: true,
+      currency: "USD",
+      amount: row.priceAmountUs,
+    };
+  }
+  const ukGbpCommerce = row.priceCurrency === "GBP" && row.priceAmount != null;
+  const corruptedUsd =
+    ukGbpCommerce && row.priceAmount != null && base.msrpUsd === row.priceAmount && !base.referenceMsrpUsd;
+  const referenceUsd = base.referenceMsrpUsd ?? (corruptedUsd ? 0 : base.msrpUsd);
+  if (ukGbpCommerce && referenceUsd > 0 && referenceUsd !== row.priceAmount) {
+    return {
+      formatted: `$${referenceUsd}`,
+      qualifier: "MSRP",
+      verified: false,
+      referenceOnly: true,
+      currency: "USD",
+      amount: referenceUsd,
+    };
+  }
+  if (!ukGbpCommerce && referenceUsd > 0) {
+    return {
+      formatted: `$${referenceUsd}`,
+      qualifier: "MSRP",
+      verified: true,
+      currency: "USD",
+      amount: referenceUsd,
+    };
+  }
+  return {
+    formatted: null,
+    qualifier: null,
+    verified: false,
+    currency: null,
+    amount: null,
+  };
 }
 
 /**
- * Combines normalized Prisma columns with the stored public JSON record.
- * Admin columns win for commerce facts (ASIN, affiliate URL, price, photograph).
+ * Combines normalized Prisma columns with the stored public JSON record for one market.
+ * Admin UK columns win for UK commerce; US columns win for US Amazon; never cross-market ASINs.
  */
-export function mergeProductRow(row: Product): ProductRecord {
+export function mergeProductRow(row: Product, market: PublicMarket): ProductRecord {
   const base = asProductRecord(row.record);
-  const currency: "USD" | "GBP" =
-    row.priceCurrency === "GBP" || row.priceCurrency === "USD"
-      ? row.priceCurrency
-      : base.priceCurrency === "GBP"
-        ? "GBP"
-        : "USD";
-  const amount = row.priceAmount ?? base.msrpUsd;
+  const pricePresentation = market === "UK" ? ukPrice(row) : usPrice(row, base);
 
   const imageSource = row.imageSource?.trim() || "illustration";
   const hasCatalogPhoto =
@@ -31,15 +84,45 @@ export function mergeProductRow(row: Product): ProductRecord {
     imageSource !== "illustration" &&
     imageSource !== "amazon-api";
 
-  const asin = row.asin ?? base.affiliateLinks.amazon.asin;
-  let affiliateUrl = row.affiliateUrl ?? base.affiliateLinks.amazon.affiliateUrl;
-  if (!affiliateUrl && asin) affiliateUrl = buildUkAffiliateUrl(asin);
-
   const authorizedImageUrl = hasCatalogPhoto
     ? row.imageUrl!.trim()
     : base.authorizedImageUrl;
 
-  return {
+  let asin: string | undefined;
+  let affiliateUrl: string | undefined;
+  const amazonMarket: "UK" | "US" = market === "UK" ? "UK" : "US";
+
+  if (market === "UK") {
+    asin = row.asin ?? undefined;
+    affiliateUrl = row.affiliateUrl ?? undefined;
+    if (!affiliateUrl && asin) affiliateUrl = buildUkAffiliateUrl(asin);
+  } else {
+    asin = row.asinUs ?? undefined;
+    affiliateUrl = row.affiliateUrlUs ?? undefined;
+    if (!affiliateUrl && asin) affiliateUrl = buildUsAffiliateUrl(asin);
+  }
+
+  const directUrl =
+    market === "UK"
+      ? row.retailerUrlUk?.trim() || base.affiliateLinks.direct.url
+      : row.retailerUrlUs?.trim() || base.affiliateLinks.direct.url;
+
+  const retailer = base.affiliateLinks.retailer
+    ? {
+        ...base.affiliateLinks.retailer,
+        url:
+          market === "US" && row.retailerUrlUs?.trim()
+            ? row.retailerUrlUs.trim()
+            : base.affiliateLinks.retailer.url,
+      }
+    : undefined;
+
+  const verifiedDate =
+    market === "UK"
+      ? row.lastVerifiedDate ?? base.lastVerifiedDate
+      : row.lastVerifiedDateUs ?? base.lastVerifiedDate;
+
+  const merged: ProductRecord = {
     ...base,
     id: row.id,
     slug: row.slug,
@@ -48,26 +131,31 @@ export function mergeProductRow(row: Product): ProductRecord {
     brandName: row.brandName,
     gender: row.gender === "women" ? "women" : "men",
     categories: row.categories.length ? row.categories : base.categories,
-    msrpUsd: amount,
-    msrpLabel: priceLabel(amount, currency),
-    priceCurrency: currency,
+    msrpUsd: pricePresentation.amount ?? base.msrpUsd,
+    msrpLabel: pricePresentation.formatted
+      ? `${pricePresentation.formatted} ${pricePresentation.qualifier ?? ""}`.trim()
+      : base.msrpLabel,
+    priceCurrency: pricePresentation.currency ?? base.priceCurrency,
+    marketPrice: pricePresentation,
     shortSummary: row.description?.trim() || base.shortSummary,
-    lastVerifiedDate: row.lastVerifiedDate ?? base.lastVerifiedDate,
+    lastVerifiedDate: verifiedDate,
     authorizedImageUrl,
     catalogImageSource: imageSource,
     affiliateLinks: {
       ...base.affiliateLinks,
       direct: {
         ...base.affiliateLinks.direct,
+        url: directUrl,
       },
       amazon: {
-        ...base.affiliateLinks.amazon,
-        asin: asin ?? undefined,
-        affiliateUrl: affiliateUrl ?? undefined,
-        market: "UK",
         searchQuery:
           base.affiliateLinks.amazon.searchQuery || `${row.brandName} ${row.name}`,
+        asin,
+        affiliateUrl,
+        market: amazonMarket,
       },
+      retailer,
     },
   };
+  return applyEditorialSlice(merged, market);
 }

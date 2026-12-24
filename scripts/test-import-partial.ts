@@ -37,6 +37,16 @@ function mockDbProduct(overrides?: Partial<Product>): Product {
     imageSource: "illustration",
     lastVerifiedDate: sample.lastVerifiedDate,
     sourceNote: "Test seed",
+    availabilityUk: null,
+    retailerUrlUk: null,
+    asinUs: null,
+    amazonUsUrl: null,
+    affiliateUrlUs: null,
+    priceAmountUs: null,
+    availabilityUs: null,
+    retailerUrlUs: null,
+    lastVerifiedDateUs: null,
+    sourceNoteUs: null,
     record: JSON.parse(JSON.stringify(sample)),
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -142,6 +152,57 @@ run("invalid asin rejected without partial merge", () => {
   const merged = mergePartialInput(baseline, partial, touched);
   const checked = validateProductInput(merged, { partialUpdate: true, touchedFields: touched, publishing: false });
   assert.ok(checked.errors.some((e) => e.includes("ASIN")));
+});
+
+run("uk-only csv leaves us commerce fields untouched", () => {
+  const usBaseline = {
+    asinUs: "B0USTEST01",
+    amazonUsUrl: "https://www.amazon.com/dp/B0USTEST01",
+    affiliateUrlUs: "https://www.amazon.com/dp/B0USTEST01?tag=us-20",
+    priceUs: "99",
+    sourceNoteUs: "US seed",
+    lastVerifiedDateUs: "2026-01-01",
+  };
+  const fullBaseline = { ...baseline, ...usBaseline };
+  const headers = ["slug", "asin", "price", "priceCurrency"];
+  const row = [sample.slug, "B0UKTEST01", "58.16", "GBP"];
+  const mapping = Object.fromEntries(headers.map((h) => [h, h]));
+  const { partial, touched } = parseCsvRowToPartial(headers, row, mapping);
+  const merged = mergePartialInput(fullBaseline, partial, touched);
+  assert.equal(merged.asinUs, usBaseline.asinUs);
+  assert.equal(merged.priceUs, usBaseline.priceUs);
+  assert.equal(merged.price, "58.16");
+});
+
+run("us-only csv leaves uk commerce fields untouched", () => {
+  const ukBaseline = {
+    asin: "B0UKKEEP99",
+    affiliateUrl: "https://www.amazon.co.uk/dp/B0UKKEEP99?tag=golfquarterzi-21",
+    price: "45",
+    priceCurrency: "GBP",
+    sourceNote: "UK seed",
+    lastVerifiedDate: "2026-01-01",
+  };
+  const fullBaseline = { ...baseline, ...ukBaseline };
+  const headers = ["slug", "asinUs", "priceAmountUs", "affiliateUrlUs"];
+  const row = [sample.slug, "B0NEWUS000", "120", "https://www.amazon.com/dp/B0NEWUS000?tag=us-20"];
+  const mapping = Object.fromEntries(headers.map((h) => [h, h]));
+  const { partial, touched } = parseCsvRowToPartial(headers, row, mapping);
+  const merged = mergePartialInput(fullBaseline, partial, touched);
+  assert.equal(merged.asin, ukBaseline.asin);
+  assert.equal(merged.price, ukBaseline.price);
+  assert.equal(merged.priceUs, "120");
+});
+
+run("mixed-market row touches both prefixes in diff labels", () => {
+  const headers = ["slug", "price", "priceAmountUs"];
+  const row = [sample.slug, "50", "80"];
+  const mapping = Object.fromEntries(headers.map((h) => [h, h]));
+  const { partial, touched } = parseCsvRowToPartial(headers, row, mapping);
+  const merged = mergePartialInput(baseline, partial, touched);
+  const { changed } = diffImportFields(baseline, merged, touched);
+  assert.ok(changed.some((c) => c.label?.startsWith("[UK]")));
+  assert.ok(changed.some((c) => c.label?.startsWith("[US]")));
 });
 
 run("all 23 catalogue slugs are valid slug identifiers", () => {

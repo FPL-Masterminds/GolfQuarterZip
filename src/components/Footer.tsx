@@ -1,8 +1,14 @@
+"use client";
+
 import Link from "next/link";
 import { SITE_CONFIG } from "@/config/site";
 import { BRANDS } from "@/data/brands";
+import { useMarket } from "@/lib/market/context";
+import { editionLabel } from "@/lib/market/locale";
+import { marketPath } from "@/lib/market/paths";
 
 export function Footer() {
+  const market = useMarket();
   const year = new Date().getFullYear();
 
   return (
@@ -11,7 +17,7 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
           {/* Editorial Identity Column */}
           <div className="lg:col-span-4 space-y-4">
-            <Link href="/" className="inline-block">
+            <Link href={marketPath("/", market)} className="inline-block">
               <span className="font-serif text-2xl font-semibold text-white tracking-tight">
                 GolfQuarterZip
                 <span className="text-[#6cb595] font-normal">.com</span>
@@ -23,7 +29,7 @@ export function Footer() {
               blocks, and weather performance across men&apos;s and women&apos;s lines.
             </p>
             <div className="pt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-paper-100/50">
-              Edition: United States (USD) · International Architecture Ready
+              Edition: {editionLabel(market)}
             </div>
           </div>
 
@@ -36,7 +42,7 @@ export function Footer() {
               {SITE_CONFIG.categoryNav.map((item) => (
                 <li key={item.href}>
                   <Link
-                    href={item.href}
+                    href={marketPath(item.href, market)}
                     className="hover:text-white transition-colors"
                   >
                     {item.label}
@@ -45,7 +51,7 @@ export function Footer() {
               ))}
               <li>
                 <Link
-                  href="/products/"
+                  href={marketPath("/products/", market)}
                   className="hover:text-white transition-colors"
                 >
                   All 23 Verified Models
@@ -63,7 +69,7 @@ export function Footer() {
               {BRANDS.map((brand) => (
                 <li key={brand.slug}>
                   <Link
-                    href={`/brands/${brand.slug}/`}
+                    href={marketPath(`/brands/${brand.slug}/`, market)}
                     className="hover:text-white transition-colors"
                   >
                     {brand.shortName}
@@ -103,18 +109,12 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/privacy-policy/"
-                  className="hover:text-white transition-colors"
-                >
+                <Link href={marketPath("/privacy/", market)} className="hover:text-white transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/terms-of-use/"
-                  className="hover:text-white transition-colors"
-                >
+                <Link href={marketPath("/terms/", market)} className="hover:text-white transition-colors">
                   Terms of Use
                 </Link>
               </li>

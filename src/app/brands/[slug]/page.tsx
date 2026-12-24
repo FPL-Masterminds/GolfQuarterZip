@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { BRANDS, getBrandBySlug } from "@/data/brands";
 import { getPublishedProductsByBrand } from "@/lib/catalog";
+import { getRequestMarket } from "@/lib/market/server";
+import { marketPath } from "@/lib/market/paths";
+import { hreflangAlternates, marketCanonical } from "@/lib/market/seo";
 import { getGuidesBySlugs } from "@/lib/guides";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
 import { SITE_CONFIG } from "@/config/site";
@@ -27,6 +30,7 @@ export async function generateMetadata({
   params,
 }: BrandPageProps): Promise<Metadata> {
   const { slug } = await params;
+  const market = await getRequestMarket();
   const brand = getBrandBySlug(slug);
   if (!brand) {
     return { title: "Brand Not Found" };
@@ -35,11 +39,14 @@ export async function generateMetadata({
   return {
     title: brand.metaTitle,
     description: brand.metaDescription,
-    alternates: { canonical: `/brands/${brand.slug}/` },
+    alternates: {
+      canonical: marketCanonical(`/brands/${brand.slug}/`, market),
+      languages: hreflangAlternates(`/brands/${brand.slug}/`),
+    },
     openGraph: {
       title: brand.metaTitle,
       description: brand.metaDescription,
-      url: `/brands/${brand.slug}/`,
+      url: marketPath(`/brands/${brand.slug}/`, market),
       images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
     },
   };
@@ -52,7 +59,8 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
     notFound();
   }
 
-  const brandProducts = await getPublishedProductsByBrand(brand.slug);
+  const market = await getRequestMarket();
+  const brandProducts = await getPublishedProductsByBrand(brand.slug, market);
   const relatedGuides = getGuidesBySlugs(brand.relatedGuideSlugs);
   const partner = AFFILIATE_PARTNERS[brand.affiliateMerchant];
   const officialUrl = buildMerchantUrl(
@@ -169,6 +177,7 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
         {brandProducts.length >= 2 && (
           <ComparisonMatrix
             products={brandProducts}
+            market={market}
             title={`Compare Verified ${brand.shortName} Quarter-Zips`}
             subtitle={`Side-by-side manufacturer fabrics, warmth ratings, fit blocks, and reference MSRPs across ${brand.name}'s current lineup.`}
             placement={`brand_${brand.slug}_matrix`}
@@ -195,6 +204,7 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
               <ProductCard
                 key={product.id}
                 product={product}
+                market={market}
                 placement={`brand_${brand.slug}_card`}
               />
             ))}

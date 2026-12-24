@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Check, Minus, SlidersHorizontal } from "lucide-react";
 import type { ProductRecord } from "@/data/products";
 import { formatProductPrice } from "@/lib/price";
+import { marketPath } from "@/lib/market/paths";
+import type { PublicMarket } from "@/lib/market/types";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
 import { ProductGarmentPlate } from "./ProductGarmentPlate";
 import { AffiliateButton } from "./AffiliateButton";
@@ -22,6 +24,7 @@ type SortOption = "editorial" | "price-asc" | "price-desc" | "warmth-desc";
 
 interface ComparisonMatrixProps {
   products: ProductRecord[];
+  market?: PublicMarket;
   title?: string;
   subtitle?: string;
   enableFilters?: boolean;
@@ -30,6 +33,7 @@ interface ComparisonMatrixProps {
 
 export function ComparisonMatrix({
   products,
+  market = "UK",
   title = "Side-by-Side Comparison Matrix",
   subtitle = "Compare verified manufacturer fabric ratios, fit blocks, warmth ratings, and reference MSRPs in seconds.",
   enableFilters = false,
@@ -142,7 +146,7 @@ export function ComparisonMatrix({
           <thead>
             <tr className="bg-paper-50 border-b border-stone-200 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-600">
               <th className="py-3.5 px-4 w-[26%]">Model &amp; Distinction</th>
-              <th className="py-3.5 px-3 w-[10%]">Ref. MSRP</th>
+              <th className="py-3.5 px-3 w-[10%]">Ref. price</th>
               <th className="py-3.5 px-3 w-[16%]">Best For</th>
               <th className="py-3.5 px-3 w-[18%]">Fabric &amp; Fit</th>
               <th className="py-3.5 px-3 w-[16%]">Pros &amp; Trade-Off</th>
@@ -188,7 +192,7 @@ export function ComparisonMatrix({
                           {product.gender === "women" ? "Women's" : "Men's"}
                         </div>
                         <Link
-                          href={`/products/${product.slug}/`}
+                          href={marketPath(`/products/${product.slug}/`, market)}
                           prefetch={false}
                           className="font-serif text-base font-semibold text-navy-950 hover:text-fairway-700 leading-snug block mt-0.5"
                         >
@@ -329,7 +333,7 @@ export function ComparisonMatrix({
                         {product.gender === "women" ? "Women's" : "Men's"}
                       </div>
                       <Link
-                        href={`/products/${product.slug}/`}
+                        href={marketPath(`/products/${product.slug}/`, market)}
                         prefetch={false}
                         className="font-serif text-lg font-semibold text-navy-950 leading-snug block"
                       >

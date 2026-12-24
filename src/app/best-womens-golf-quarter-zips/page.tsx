@@ -1,21 +1,14 @@
-import type { Metadata } from "next";
-import { COMMERCIAL_PAGES } from "@/data/commercial-pages";
-import { CommercialPageTemplate } from "@/components/CommercialPageTemplate";
+﻿import { COMMERCIAL_PAGES } from "@/data/commercial-pages";
+import { CommercialPage, buildCommercialMetadata } from "@/lib/market/commercial-page";
+import { getRequestMarket } from "@/lib/market/server";
 
 const config = COMMERCIAL_PAGES["best-womens-golf-quarter-zips"];
 
-export const metadata: Metadata = {
-  title: config.metaTitle,
-  description: config.metaDescription,
-  alternates: { canonical: `/${config.slug}/` },
-  openGraph: {
-    title: config.metaTitle,
-    description: config.metaDescription,
-    url: `/${config.slug}/`,
-    images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
-  },
-};
+export async function generateMetadata() {
+  const market = await getRequestMarket();
+  return buildCommercialMetadata(config, market);
+}
 
-export default function BestWomensGolfQuarterZipsPage() {
-  return <CommercialPageTemplate config={config} />;
+export default function Page() {
+  return <CommercialPage config={config} />;
 }
