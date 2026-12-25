@@ -4,7 +4,7 @@ import { buildUkAffiliateUrl } from "@/lib/admin/amazon";
 import { buildUsAffiliateUrl } from "@/lib/admin/amazon-us";
 import type { PublicMarket } from "@/lib/market/types";
 import { applyEditorialSlice } from "@/lib/market/editorial";
-import { resolveDirectDestination, resolveRetailerDestination } from "@/lib/market/destinations";
+import { resolveDirectDestination, resolveDirectMerchant, resolveRetailerDestination } from "@/lib/market/destinations";
 
 function asProductRecord(value: unknown): ProductRecord {
   return value as ProductRecord;
@@ -117,6 +117,11 @@ export function mergeProductRow(row: Product, market: PublicMarket): ProductReco
     storedUsUrl: row.retailerUrlUs,
     seedUrl: base.affiliateLinks.direct.url,
   });
+  const directMerchant = resolveDirectMerchant({
+    market,
+    slug: row.slug,
+    fallback: base.affiliateLinks.direct.merchant,
+  });
 
   const retailerUrl = resolveRetailerDestination({
     market,
@@ -157,7 +162,7 @@ export function mergeProductRow(row: Product, market: PublicMarket): ProductReco
     affiliateLinks: {
       ...base.affiliateLinks,
       direct: {
-        ...base.affiliateLinks.direct,
+        merchant: directMerchant,
         url: directUrl,
       },
       amazon: {

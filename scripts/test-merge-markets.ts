@@ -115,10 +115,35 @@ assert.equal(
   driveUs.affiliateLinks.direct.url,
   "https://www.underarmour.com/en-us/p/ua_drive_midlayer_mens_1-4_zip/6013943.html",
 );
-assert.equal(
-  driveUs.affiliateLinks.retailer?.url,
-  "https://www.pgatoursuperstore.com/search?q=Under+Armour+Drive+Midlayer",
+assert.equal(driveUs.affiliateLinks.retailer, undefined);
+assert.equal(driveUs.affiliateLinks.amazon.asin, undefined);
+
+const nikeUk = mergeProductRow(
+  row({
+    slug: "nike-victory-dri-fit-mens-half-zip",
+    retailerUrlUk: "https://www.nike.com/gb/t/victory-mens-dri-fit-1-2-zip-golf-top",
+    record: JSON.parse(
+      JSON.stringify({
+        ...sample,
+        slug: "nike-victory-dri-fit-mens-half-zip",
+        affiliateLinks: {
+          direct: {
+            merchant: "nike",
+            url: "https://www.nike.com/w/golf-hoodies-and-pullovers-23q9wz6rive",
+          },
+          amazon: { searchQuery: "Nike Victory Dri-FIT Men's 1/2-Zip Golf Top" },
+        },
+      }),
+    ),
+  }),
+  "UK",
 );
+assert.equal(
+  nikeUk.affiliateLinks.direct.url,
+  "https://www.clarkesgolf.co.uk/products/nike-dri-fit-victory-half-zip-golf-midlayer-fd5837",
+);
+assert.equal(nikeUk.affiliateLinks.direct.merchant, "clarkes-golf");
+assert.equal(nikeUk.affiliateLinks.amazon.asin, "B0UKTEST01");
 
 const ukOnly = mergeProductRow(
   row({ asinUs: null, amazonUsUrl: null, affiliateUrlUs: null, priceAmountUs: null }),

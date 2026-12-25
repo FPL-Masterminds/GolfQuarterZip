@@ -1,0 +1,176 @@
+{
+  "auditedAt": "2026-12-25",
+  "scope": {
+    "publishedProducts": 23,
+    "retailerOffersAttachedToPublishedProducts": 45,
+    "amazonAffiliateLinks": 5,
+    "databaseWrites": "none",
+    "publicationStatusChanges": "none"
+  },
+  "publicAllowlist": {
+    "UK": 10,
+    "US": 18
+  },
+  "urlCorrections": [
+    {
+      "product": "nike-victory-dri-fit-mens-half-zip",
+      "market": "UK",
+      "from": "https://www.nike.com/gb/t/victory-mens-dri-fit-1-2-zip-golf-top",
+      "to": "https://www.clarkesgolf.co.uk/products/nike-dri-fit-victory-half-zip-golf-midlayer-fd5837",
+      "reason": "Stored Nike UK URL and later Nike GB FD5837 pages show the product is no longer available. Nike UK search for FD5837 returned no results. Clarke's Golf lists style FD5837 in stock."
+    },
+    {
+      "product": "nike-victory-dri-fit-mens-half-zip",
+      "market": "US",
+      "from": "https://www.nike.com/w/golf-hoodies-and-pullovers-23q9wz6rive",
+      "to": "https://www.nike.com/t/victory-mens-dri-fit-1-2-zip-golf-top-vkXBMH/FD5837-100",
+      "reason": "Stored destination was a Nike collection page. Current Nike US product page shows style FD5837-100."
+    },
+    {
+      "product": "nike-victory-womens-dri-fit-quarter-zip",
+      "market": "UK",
+      "from": "https://www.nike.com/gb/t/victory-dri-fit-1-4-zip-golf-top-tL28u2cP/HF6586-010",
+      "to": "https://www.nike.com/gb/t/victory-womens-dri-fit-1-4-zip-golf-top-tL28u2cP/HF6586-580",
+      "reason": "Stored colourway URL redirected to the current HF6586 product page. Live style is HF6586-580."
+    },
+    {
+      "product": "galvin-green-drake-insula-half-zip",
+      "market": "UK",
+      "from": "https://www.galvingreen.com/en-gb/products/drake-insulating-mid-layer-navy",
+      "to": "https://www.galvingreen.com/en-gb/products/drake-insulating-mid-layer-black",
+      "reason": "Catalogue style C01000219403 is the black colourway. Stored UK URL was navy C01000219405."
+    },
+    {
+      "product": "peter-millar-perth-performance-quarter-zip",
+      "market": "UK",
+      "from": "https://www.petermillar.co.uk/p/perth-performance-quarter-zip/190678625732.html",
+      "to": "https://www.petermillar.co.uk/p/perth-performance-quarter-zip/me0ek40.html",
+      "reason": "Both URLs resolve to style ME0EK40. Public destination uses the canonical style URL."
+    },
+    {
+      "product": "peter-millar-stealth-performance-quarter-zip",
+      "market": "UK",
+      "from": null,
+      "to": "https://www.petermillar.co.uk/p/stealth-performance-quarter-zip/me0xk60.html",
+      "reason": "Official UK page confirmed style ME0XK60 and current availability."
+    },
+    {
+      "product": "under-armour-drive-midlayer-womens",
+      "market": "UK",
+      "from": "https://www.clarkesgolf.co.uk/products/under-armour-ladies-drive-zip-golf-mid-layer-6013990-midnight-navy",
+      "to": "https://www.underarmour.co.uk/en-gb/p/ua-drive-midlayer-womens-1-4-zip/6013990.html",
+      "reason": "Official UA UK page confirmed style 6013990. Clarke's offer remains stored as research."
+    },
+    {
+      "product": "under-armour-sweaterfleece-quarter-zip",
+      "market": "UK",
+      "from": "https://www.underarmour.co.uk/en-gb/p/ua_sweaterfleece_mens_1-4_zip/6003722.html",
+      "to": "https://www.underarmour.co.uk/en-gb/p/ua-sweaterfleece-mens-1-4-zip/6003722.html",
+      "reason": "Canonical hyphenated UK path confirmed style 6003722."
+    },
+    {
+      "product": "callaway-womens-quarter-zip-pullover",
+      "market": "US",
+      "from": "https://www.callawayapparel.com/products/womens-14-zip-pullover-gray-cgkfa0v1rt-096",
+      "to": "https://www.callawayapparel.com/products/womens-14-zip-pullover-black-cgkfa0v1rt-002",
+      "reason": "Gray colourway page was sold out. Black page is the same style CGKFA0V1RT and has available variants."
+    },
+    {
+      "product": "zero-restriction-power-torque-waterproof-quarter-zip",
+      "market": "US",
+      "from": null,
+      "to": "https://zerorestriction.com/products/power-torque-half-sleeve-waterproof-quarter-zip",
+      "reason": "Manufacturer page confirmed style R338 and in-stock status. Database retailerUrlUs was empty."
+    },
+    {
+      "product": "zero-restriction-z425-lightweight-quarter-zip",
+      "market": "US",
+      "from": null,
+      "to": "https://zerorestriction.com/products/z425-lightweight-quarter-zip",
+      "reason": "Manufacturer page confirmed style L1016. Database retailerUrlUs was empty."
+    },
+    {
+      "product": "travismathew-cloud-quarter-zip-2-0",
+      "market": "UK",
+      "from": null,
+      "to": "https://www.function18.com/products/travismathew-cloud-2-0-1-4-zip-1ms309-0hmd-heather-medium-grey",
+      "reason": "Function18 UK page confirmed SKU 1MS309-0HMD, fabric 49% cotton / 47% polyester / 4% elastane, and available sizes. The Function18 black page was rejected because its fabric copy conflicts with the official composition."
+    }
+  ],
+  "brokenNikeUrls": [
+    {
+      "url": "https://www.nike.com/gb/t/victory-mens-dri-fit-1-2-zip-golf-top",
+      "styleCode": "FD5837",
+      "status": "broken",
+      "replacement": "https://www.clarkesgolf.co.uk/products/nike-dri-fit-victory-half-zip-golf-midlayer-fd5837"
+    },
+    {
+      "url": "https://www.nike.com/t/therma-fit-victory-mens-1-4-zip-golf-top-4J04F3",
+      "styleCode": "DN1947",
+      "status": "broken",
+      "replacement": null,
+      "note": "Unpublished candidate. Page states the product is no longer available. Nike US search for DN1947 returned unrelated Air Max Dn products. No substitute used."
+    },
+    {
+      "url": "https://www.nike.com/t/dri-fit-victory-mens-half-zip-golf-top-qwTn2B",
+      "styleCode": "DH1261",
+      "status": "broken",
+      "replacement": null,
+      "note": "Unpublished candidate. No current exact Nike destination found. No substitute used."
+    }
+  ],
+  "offers": [
+    {"slug":"adidas-lightweight-upf-golf-quarter-zip","styleCode":"AD-LW-QZ","retailer":"Carl's Golfland","market":"US","url":"https://www.carlsgolfland.com/adidas-lightweight-quarter-zip-golf-pullover","status":"probable","note":"Page style is TM4544S24, not the placeholder catalogue code AD-LW-QZ."},
+    {"slug":"adidas-lightweight-upf-golf-quarter-zip","styleCode":"AD-LW-QZ","retailer":"adidas Golf","market":"US","url":"https://www.adidas.com/us/men-golf-quarter_zip","status":"unverified","note":"Collection page, not an individual product destination."},
+    {"slug":"adidas-ultimate365-classic-quarter-zip","styleCode":"JL5321","retailer":"Clarke's Golf","market":"UK","url":"https://www.clarkesgolf.co.uk/products/adidas-ultimate365-classic-1-4-zip-golf-mid-layer-jl5321-black","status":"verified_exact","public":true},
+    {"slug":"adidas-ultimate365-classic-quarter-zip","styleCode":"JL5321","retailer":"adidas Golf","market":"US","url":"https://www.adidas.com/us/ultimate365-classic-quarter-zip/JL5321.html","status":"verified_unavailable","note":"Exact JL5321 page exists and is sold out. JX4434 was not substituted."},
+    {"slug":"adidas-ultimate365-dwr-quarter-zip","styleCode":"KG4870","retailer":"adidas Golf","market":"US","url":"https://www.adidas.com/us/ultimate365-durable-water-repellant-quarter-zip-sweatshirt/KG4870.html","status":"verified_exact","public":true},
+    {"slug":"adidas-womens-ultimate365-textured-quarter-zip","styleCode":"A1002","retailer":"Threadfellows","market":"US","url":"https://threadfellows.com/products/adidas-womens-ultimate365-textured-1-4-pullover","status":"verified_exact","public":false,"note":"Shopify SKU A1002 confirmed. Held off public buttons because the destination is a custom-logo decorator with delayed production, not a consumer retail checkout."},
+    {"slug":"adidas-womens-ultimate365-textured-quarter-zip","styleCode":"A1002","retailer":"adidas Golf","market":"US","url":"https://www.adidas.com/us/golf-quarter_zip","status":"unverified","note":"Collection page, not an individual product destination."},
+    {"slug":"callaway-lightweight-quarter-zip-pullover","styleCode":"CGKFD0R2","retailer":"Callaway Apparel","market":"US","url":"https://www.callawayapparel.com/products/lightweight-14-zip-golf-pullover-cgkfd0r2","status":"verified_exact","public":true},
+    {"slug":"callaway-womens-quarter-zip-pullover","styleCode":"CGKFA0V1RT","retailer":"Callaway Apparel","market":"US","url":"https://www.callawayapparel.com/products/womens-14-zip-pullover-gray-cgkfa0v1rt-096","status":"verified_unavailable"},
+    {"slug":"callaway-womens-quarter-zip-pullover","styleCode":"CGKFA0V1RT","retailer":"Callaway Apparel","market":"US","url":"https://www.callawayapparel.com/products/womens-14-zip-pullover-black-cgkfa0v1rt-002","status":"verified_exact","public":true},
+    {"slug":"footjoy-temposeries-tech-mid-layer","styleCode":"032NAN","retailer":"FootJoy","market":"US","url":"https://www.footjoy.com/product/men/apparel-men/apparel-men-basemidlayers/temposeries-tech-mid-layer/032NAN.html","status":"verified_exact","public":true},
+    {"slug":"footjoy-temposeries-tech-mid-layer","styleCode":"032NAN","retailer":"FootJoy","market":"US","url":"https://www.footjoy.com/product/032NAN","status":"probable","note":"Short URL uses the same style code; canonical product page is the public destination."},
+    {"slug":"footjoy-thermoseries-textured-half-zip","styleCode":"031DOR","retailer":"FootJoy","market":"US","url":"https://www.footjoy.com/product/men/apparel-men/apparel-men-basemidlayers/thermoseries-textured-half-zip-pullover/031DOR.html","status":"verified_exact","public":true},
+    {"slug":"footjoy-thermoseries-textured-half-zip","styleCode":"031DOR","retailer":"FootJoy","market":"US","url":"https://www.footjoy.com/product/031DOR","status":"probable","note":"Short URL uses the same style code; canonical product page is the public destination."},
+    {"slug":"footjoy-womens-thermoseries-quarter-zip-midlayer","styleCode":"30689","retailer":"FootJoy","market":"US","url":"https://www.footjoy.com/product/apparel/1-4-zip-thermoseries-midlayer/066PIN.html","status":"verified_exact","public":true},
+    {"slug":"footjoy-womens-thermoseries-quarter-zip-midlayer","styleCode":"30689","retailer":"FootJoy","market":"US","url":"https://www.footjoy.com/women/golf-apparel/base-mid-layers/14-zip-thermoseries-midlayer/066PIN.html?dwvar_066PIN_color=30689","status":"verified_exact","public":false,"note":"Same product and colour 30689; public uses the canonical 066PIN page."},
+    {"slug":"galvin-green-drake-insula-half-zip","styleCode":"C01000219403","retailer":"Galvin Green","market":"UK","url":"https://www.galvingreen.com/en-gb/products/drake-insulating-mid-layer-navy","status":"probable","note":"Same model, navy colourway C01000219405, not catalogue style C01000219403."},
+    {"slug":"galvin-green-drake-insula-half-zip","styleCode":"C01000219403","retailer":"Galvin Green","market":"UK","url":"https://www.galvingreen.com/en-gb/products/drake-insulating-mid-layer-black","status":"verified_exact","public":true},
+    {"slug":"galvin-green-drake-insula-half-zip","styleCode":"C01000219403","retailer":"The Golf Shop Online","market":"UK","url":"https://www.thegolfshoponline.co.uk/galvin-green/clothing/drake-insula-half-zip-golf-pullover/","status":"probable","note":"Lists Navy 9405 and Black 9403; public uses the manufacturer black page."},
+    {"slug":"galvin-green-drake-insula-half-zip","styleCode":"C01000219403","retailer":"Galvin Green","market":"US","url":"https://www.galvingreen.com/products/drake-insulating-mid-layer-navy","status":"probable","note":"Same model, navy colourway C01000219405."},
+    {"slug":"galvin-green-drake-insula-half-zip","styleCode":"C01000219403","retailer":"Galvin Green","market":"US","url":"https://www.galvingreen.com/products/drake-insulating-mid-layer-black","status":"verified_exact","public":true},
+    {"slug":"galvin-green-drake-insula-half-zip","styleCode":"C01000219403","retailer":"Galvin Green","market":"US","url":"https://www.galvingreen.com/products/drake-insulating-mid-layer-black","status":"verified_exact","public":true,"note":"Duplicate manufacturer black offer."},
+    {"slug":"maelreg-lightweight-golf-quarter-zip","styleCode":"ML-LW-QZ","retailer":"MAELREG","market":"US","url":"https://www.maelreg.com/products/lightweight-golf-quarter-zip-pullover","status":"verified_unavailable","note":"Named product page exists; Shopify SKUs MGSW017. Sold out."},
+    {"slug":"maelreg-lightweight-golf-quarter-zip","styleCode":"ML-LW-QZ","retailer":"MAELREG","market":"US","url":"https://www.maelreg.com/products/lightweight-golf-quarter-zip-pullover","status":"verified_unavailable","note":"Duplicate sold-out offer."},
+    {"slug":"nike-victory-dri-fit-mens-half-zip","styleCode":"FD5837","retailer":"Nike UK","market":"UK","url":"https://www.nike.com/gb/t/victory-mens-dri-fit-1-2-zip-golf-top","status":"broken"},
+    {"slug":"nike-victory-dri-fit-mens-half-zip","styleCode":"FD5837","retailer":"Nike Golf","market":"US","url":"https://www.nike.com/w/golf-hoodies-and-pullovers-23q9wz6rive","status":"unverified","note":"Collection page. Public US destination is the FD5837-100 product page."},
+    {"slug":"nike-victory-womens-dri-fit-quarter-zip","styleCode":"HF6586","retailer":"Nike UK","market":"UK","url":"https://www.nike.com/gb/t/victory-dri-fit-1-4-zip-golf-top-tL28u2cP/HF6586-010","status":"verified_exact","note":"Redirects to current HF6586-580 page used publicly."},
+    {"slug":"nike-victory-womens-dri-fit-quarter-zip","styleCode":"HF6586","retailer":"Nike Golf","market":"US","url":"https://www.nike.com/t/victory-womens-dri-fit-1-4-zip-golf-top-X6vqfQ/HF6586-300","status":"verified_exact","public":true},
+    {"slug":"peter-millar-perth-performance-quarter-zip","styleCode":"ME0EK40","retailer":"Peter Millar UK","market":"UK","url":"https://www.petermillar.co.uk/p/perth-performance-quarter-zip/190678625732.html","status":"verified_exact","note":"Confirmed ME0EK40 in stock. Public uses canonical me0ek40.html."},
+    {"slug":"peter-millar-perth-performance-quarter-zip","styleCode":"ME0EK40","retailer":"Peter Millar","market":"US","url":"https://www.petermillar.com/p/perth-performance-quarter-zip/me0ek40.html","status":"verified_exact","public":true},
+    {"slug":"peter-millar-stealth-performance-quarter-zip","styleCode":"ME0XK60","retailer":"Peter Millar","market":"US","url":"https://www.petermillar.com/p/stealth-performance-quarter-zip/me0xk60.html","status":"verified_exact","public":true},
+    {"slug":"peter-millar-stealth-performance-quarter-zip","styleCode":"ME0XK60","retailer":"Threadfellows","market":"US","url":"https://threadfellows.com/products/peter-millar-mens-stealth-performance-quarter-zip","status":"probable","note":"Fabric, UPF and price match; page has no style code."},
+    {"slug":"puma-cloudspun-tech-quarter-zip","styleCode":"634826","retailer":"PUMA Golf","market":"US","url":"https://www.pumagolf.com/products/cloudspun-tech-ls-quarter-zip-golf-jacket","status":"verified_exact","public":true},
+    {"slug":"puma-womens-uv-golf-quarter-zip","styleCode":"PM-W-UVQZ","retailer":"PUMA Golf","market":"US","url":"https://www.pumagolf.com/collections/womens-1-4-zips","status":"unverified","note":"Collection page and placeholder style code."},
+    {"slug":"travismathew-cloud-quarter-zip-2-0","styleCode":"1MS309","retailer":"TravisMathew","market":"US","url":"https://travismathew.com/products/cloud-quarter-zip-2-0","status":"verified_exact","public":true},
+    {"slug":"under-armour-drive-midlayer-mens","styleCode":"6013943","retailer":"Under Armour UK","market":"UK","url":"https://www.underarmour.co.uk/en-gb/p/ua-drive-midlayer-mens-1-4-zip/6013943.html","status":"verified_exact","public":true},
+    {"slug":"under-armour-drive-midlayer-mens","styleCode":"6013943","retailer":"Under Armour Golf","market":"US","url":"https://www.underarmour.com/en-us/p/ua_drive_midlayer_mens_1-4_zip/6013943.html","status":"verified_exact","public":true},
+    {"slug":"under-armour-drive-midlayer-womens","styleCode":"6013990","retailer":"Clarke's Golf","market":"UK","url":"https://www.clarkesgolf.co.uk/products/under-armour-ladies-drive-zip-golf-mid-layer-6013990-midnight-navy","status":"verified_exact","public":false,"note":"Exact style retained as research. Public UK uses the official UA page."},
+    {"slug":"under-armour-drive-midlayer-womens","styleCode":"6013990","retailer":"Under Armour Golf","market":"US","url":"https://www.underarmour.com/en-us/p/ua_drive_midlayer_womens_1-4_zip/6013990.html","status":"verified_exact","public":true},
+    {"slug":"under-armour-sweaterfleece-quarter-zip","styleCode":"6003722","retailer":"Under Armour","market":"UK","url":"https://www.underarmour.co.uk/en-gb/p/ua_sweaterfleece_mens_1-4_zip/6003722.html","status":"verified_exact","note":"Public uses the canonical hyphenated UK path."},
+    {"slug":"under-armour-sweaterfleece-quarter-zip","styleCode":"6003722","retailer":"Dick's Sporting Goods","market":"US","url":"https://www.dickssportinggoods.com/p/under-armour-mens-sweater-fleece-golf-1-4-zip-26undmgolfwge63zockt4/26undmgolfwge63zockt4","status":"unverified","note":"Fetch timed out. 403/timeout is not treated as broken."},
+    {"slug":"under-armour-sweaterfleece-quarter-zip","styleCode":"6003722","retailer":"Under Armour Golf","market":"US","url":"https://www.underarmour.com/en-us/p/ua_sweaterfleece_mens_1-4_zip/6003722.html","status":"verified_exact","public":true},
+    {"slug":"zero-restriction-z425-lightweight-quarter-zip","styleCode":"L1016","retailer":"Carl's Golfland","market":"US","url":"https://www.carlsgolfland.com/zero-restriction-z425-1-4-zip-golf-pullover","status":"verified_exact","public":false,"note":"Style L1016 in stock. Public uses the manufacturer page."},
+    {"slug":"zero-restriction-z425-lightweight-quarter-zip","styleCode":"L1016","retailer":"Zero Restriction","market":"US","url":"https://www.zerorestriction.com/products/z425-lightweight-quarter-zip","status":"verified_exact","public":false},
+    {"slug":"zero-restriction-z425-lightweight-quarter-zip","styleCode":"L1016","retailer":"Zero Restriction","market":"US","url":"https://zerorestriction.com/products/z425-lightweight-quarter-zip","status":"verified_exact","public":true}
+  ],
+  "amazon": [
+    {"product":"callaway-lightweight-quarter-zip-pullover","market":"US","asin":"B0GPNJBL8X","affiliateUrl":"https://www.amazon.com/dp/B0GPNJBL8X?tag=golfquarterzip-20","marketplace":"amazon.com","tag":"golfquarterzip-20","status":"preserved"},
+    {"product":"nike-victory-womens-dri-fit-quarter-zip","market":"US","asin":"B0GCY5KPLZ","affiliateUrl":"https://www.amazon.com/dp/B0GCY5KPLZ?tag=golfquarterzip-20","marketplace":"amazon.com","tag":"golfquarterzip-20","status":"preserved"},
+    {"product":"under-armour-drive-midlayer-mens","market":"UK","asin":"B0G1RY6FNB","affiliateUrl":"https://www.amazon.co.uk/dp/B0G1RY6FNB?tag=golfquarterzi-21","marketplace":"amazon.co.uk","tag":"golfquarterzi-21","status":"preserved"},
+    {"product":"under-armour-sweaterfleece-quarter-zip","market":"UK","asin":"B0GLDFSWHH","affiliateUrl":"https://www.amazon.co.uk/dp/B0GLDFSWHH?tag=golfquarterzi-21","marketplace":"amazon.co.uk","tag":"golfquarterzi-21","status":"preserved"},
+    {"product":"under-armour-sweaterfleece-quarter-zip","market":"US","asin":"B0GLDQVPZR","affiliateUrl":"https://www.amazon.com/dp/B0GLDQVPZR?tag=golfquarterzip-20","marketplace":"amazon.com","tag":"golfquarterzip-20","status":"preserved"}
+  ]
+}

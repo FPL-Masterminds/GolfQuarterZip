@@ -1,6 +1,6 @@
 import { PRODUCTS, type ProductRecord } from "@/data/products";
 import { mergeProductRow } from "@/lib/merge-product-record";
-import { resolveDirectDestination, resolveRetailerDestination } from "@/lib/market/destinations";
+import { resolveDirectDestination, resolveDirectMerchant, resolveRetailerDestination } from "@/lib/market/destinations";
 import type { PublicMarket } from "@/lib/market/types";
 import { prisma } from "@/lib/prisma";
 
@@ -25,13 +25,18 @@ function mergeProductRowFromSeed(product: ProductRecord, market: PublicMarket): 
     slug: product.slug,
     seedUrl: product.affiliateLinks.direct.url,
   });
+  const directMerchant = resolveDirectMerchant({
+    market,
+    slug: product.slug,
+    fallback: product.affiliateLinks.direct.merchant,
+  });
   const retailerUrl = resolveRetailerDestination({
     market,
     seedUrl: product.affiliateLinks.retailer?.url,
   });
   const affiliateLinks = {
     ...product.affiliateLinks,
-    direct: { ...product.affiliateLinks.direct, url: directUrl },
+    direct: { merchant: directMerchant, url: directUrl },
     amazon: {
       ...product.affiliateLinks.amazon,
       market: market === "UK" ? "UK" as const : "US" as const,

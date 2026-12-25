@@ -6,6 +6,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { AffiliateButton } from "@/components/AffiliateButton";
 import { ProductGarmentPlate } from "@/components/ProductGarmentPlate";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
+import { hasVerifiedAmazonOffer } from "@/lib/market/verified-destinations";
 import type { ResolvedPin } from "@/data/looks";
 import { formatProductPrice, formatProductPriceReference } from "@/lib/price";
 import { useMarket } from "@/lib/market/context";
@@ -25,6 +26,8 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
   const market = useMarket();
   const { product } = pin;
   const { direct, amazon } = product.affiliateLinks;
+  const showAmazon = hasVerifiedAmazonOffer(amazon.asin, amazon.affiliateUrl);
+  const hasPurchaseOption = Boolean(direct.url.trim() || showAmazon);
   const tracking = {
     productId: product.id,
     productName: product.name,
@@ -84,7 +87,7 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
       </div>
 
       <div className={styles.detailActions}>
-        {direct.url ? (
+        {direct.url.trim() ? (
         <AffiliateButton
           {...tracking}
           href={buildMerchantUrl(direct.merchant, direct.url)}
@@ -93,6 +96,7 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
           fullWidth
         />
         ) : null}
+        {showAmazon ? (
         <AffiliateButton
           {...tracking}
           href={buildMerchantUrl("amazon", "", amazon)}
@@ -101,7 +105,12 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
           variant="secondary"
           fullWidth
         />
+        ) : null}
+        {hasPurchaseOption ? (
         <p className={styles.caption}>We may earn a commission if you buy through these links.</p>
+        ) : (
+        <p className={styles.caption}>No verified purchase destination is available for this market.</p>
+        )}
       </div>
     </>
   );

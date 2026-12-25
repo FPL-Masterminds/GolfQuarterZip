@@ -1,4 +1,6 @@
+import type { AffiliateMerchant } from "@/config/affiliates";
 import type { PublicMarket } from "@/lib/market/types";
+import { getVerifiedPublicDestination } from "@/lib/market/verified-destinations";
 
 /**
  * Verified UK manufacturer destinations. These were checked against the live UK
@@ -12,7 +14,7 @@ export const UK_PRODUCT_DESTINATIONS: Record<string, string> = {
   "under-armour-sweaterfleece-quarter-zip":
     "https://www.underarmour.co.uk/en-gb/p/ua-sweaterfleece-mens-1-4-zip/6003722.html",
   "nike-victory-womens-dri-fit-quarter-zip":
-    "https://www.nike.com/gb/t/victory-dri-fit-1-4-zip-golf-top-tL28u2cP/HF6586-010",
+    "https://www.nike.com/gb/t/victory-womens-dri-fit-1-4-zip-golf-top-tL28u2cP/HF6586-580",
   "peter-millar-perth-performance-quarter-zip":
     "https://www.petermillar.co.uk/p/perth-performance-quarter-zip/me0ek40.html",
   "peter-millar-stealth-performance-quarter-zip":
@@ -71,21 +73,15 @@ export function resolveDirectDestination(options: {
   storedUsUrl?: string | null;
   seedUrl: string;
 }): string {
-  if (options.market === "US") {
-    return options.storedUsUrl?.trim() || options.seedUrl;
-  }
+  return getVerifiedPublicDestination(options.slug, options.market)?.url ?? "";
+}
 
-  const storedUk = options.storedUkUrl?.trim();
-  if (storedUk && isUkSafeDestination(storedUk)) return storedUk;
-
-  const mapped = UK_PRODUCT_DESTINATIONS[options.slug];
-  if (mapped) return mapped;
-
-  if (options.seedUrl && isUkSafeDestination(options.seedUrl) && !isUsOnlyDestination(options.seedUrl)) {
-    return options.seedUrl;
-  }
-
-  return "";
+export function resolveDirectMerchant(options: {
+  market: PublicMarket;
+  slug: string;
+  fallback: AffiliateMerchant;
+}): AffiliateMerchant {
+  return getVerifiedPublicDestination(options.slug, options.market)?.merchant ?? options.fallback;
 }
 
 const MANUFACTURER_HOSTS = [
@@ -121,15 +117,8 @@ export function resolveRetailerDestination(options: {
   storedUsUrl?: string | null;
   seedUrl?: string;
 }): string | undefined {
-  const seed = options.seedUrl?.trim();
-  if (options.market === "UK") {
-    if (!seed || isUsOnlyDestination(seed) || !isUkSafeDestination(seed)) return undefined;
-    return seed;
-  }
-
-  const stored = options.storedUsUrl?.trim();
-  if (stored && !isManufacturerDestination(stored)) return stored;
-  return seed || undefined;
+  void options;
+  return undefined;
 }
 
 export function resolveBrandDestination(options: {

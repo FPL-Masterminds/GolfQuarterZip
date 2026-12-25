@@ -14,7 +14,9 @@ export type AffiliateMerchant =
   | "zero-restriction"
   | "maelreg"
   | "pga-tour-superstore"
-  | "tgw";
+  | "tgw"
+  | "clarkes-golf"
+  | "function18";
 
 export type AffiliateNetwork =
   | "Amazon Associates"
@@ -135,6 +137,18 @@ export const AFFILIATE_PARTNERS: Record<AffiliateMerchant, AffiliatePartnerConfi
     network: "CJ Affiliate",
     trackingPrefixEnv: process.env.NEXT_PUBLIC_CJ_TGW_PREFIX,
     ctaLabel: "Check at TGW",
+  },
+  "clarkes-golf": {
+    merchant: "clarkes-golf",
+    displayName: "Clarke's Golf",
+    network: "Direct / Pending",
+    ctaLabel: "Shop at Clarke's Golf",
+  },
+  function18: {
+    merchant: "function18",
+    displayName: "Function18",
+    network: "Direct / Pending",
+    ctaLabel: "Shop at Function18",
   },
 };
 

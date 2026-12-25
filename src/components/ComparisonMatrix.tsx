@@ -8,6 +8,7 @@ import { formatProductPrice, formatProductPriceReference } from "@/lib/price";
 import { marketPath } from "@/lib/market/paths";
 import type { PublicMarket } from "@/lib/market/types";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
+import { hasVerifiedAmazonOffer } from "@/lib/market/verified-destinations";
 import { SITE_CONFIG } from "@/config/site";
 import { ProductGarmentPlate } from "./ProductGarmentPlate";
 import { AffiliateButton } from "./AffiliateButton";
@@ -158,15 +159,17 @@ export function ComparisonMatrix({
             {filteredProducts.map((product) => {
               const directPartner =
                 AFFILIATE_PARTNERS[product.affiliateLinks.direct.merchant];
-              const directUrl = buildMerchantUrl(
-                product.affiliateLinks.direct.merchant,
-                product.affiliateLinks.direct.url
+              const directDestination = product.affiliateLinks.direct.url.trim();
+              const directUrl = directDestination
+                ? buildMerchantUrl(product.affiliateLinks.direct.merchant, directDestination)
+                : "";
+              const showAmazon = hasVerifiedAmazonOffer(
+                product.affiliateLinks.amazon.asin,
+                product.affiliateLinks.amazon.affiliateUrl,
               );
-              const amazonUrl = buildMerchantUrl(
-                "amazon",
-                "",
-                product.affiliateLinks.amazon
-              );
+              const amazonUrl = showAmazon
+                ? buildMerchantUrl("amazon", "", product.affiliateLinks.amazon)
+                : null;
 
               return (
                 <tr
@@ -277,6 +280,7 @@ export function ComparisonMatrix({
                         fullWidth
                       />
                       ) : null}
+                      {amazonUrl ? (
                       <AffiliateButton
                         href={amazonUrl}
                         label="Amazon"
@@ -289,6 +293,12 @@ export function ComparisonMatrix({
                         size="sm"
                         fullWidth
                       />
+                      ) : null}
+                      {!directUrl && !amazonUrl ? (
+                        <p className="text-[11px] text-slate-600 text-right leading-relaxed">
+                          No verified purchase destination is available for this market.
+                        </p>
+                      ) : null}
                     </div>
                   </td>
                 </tr>
@@ -303,15 +313,17 @@ export function ComparisonMatrix({
         {filteredProducts.map((product) => {
           const directPartner =
             AFFILIATE_PARTNERS[product.affiliateLinks.direct.merchant];
-          const directUrl = buildMerchantUrl(
-            product.affiliateLinks.direct.merchant,
-            product.affiliateLinks.direct.url
+          const directDestination = product.affiliateLinks.direct.url.trim();
+          const directUrl = directDestination
+            ? buildMerchantUrl(product.affiliateLinks.direct.merchant, directDestination)
+            : "";
+          const showAmazon = hasVerifiedAmazonOffer(
+            product.affiliateLinks.amazon.asin,
+            product.affiliateLinks.amazon.affiliateUrl,
           );
-          const amazonUrl = buildMerchantUrl(
-            "amazon",
-            "",
-            product.affiliateLinks.amazon
-          );
+          const amazonUrl = showAmazon
+            ? buildMerchantUrl("amazon", "", product.affiliateLinks.amazon)
+            : null;
 
           return (
             <div key={product.id} className="p-4 sm:p-5 space-y-3.5">
@@ -406,6 +418,7 @@ export function ComparisonMatrix({
                   fullWidth
                 />
                 ) : null}
+                {amazonUrl ? (
                 <AffiliateButton
                   href={amazonUrl}
                   label="Check Amazon"
@@ -418,6 +431,12 @@ export function ComparisonMatrix({
                   size="sm"
                   fullWidth
                 />
+                ) : null}
+                {!directUrl && !amazonUrl ? (
+                  <p className="col-span-2 text-[11px] text-slate-600 leading-relaxed">
+                    No verified purchase destination is available for this market.
+                  </p>
+                ) : null}
               </div>
             </div>
           );

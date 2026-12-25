@@ -5,6 +5,7 @@ import { formatProductPrice, formatProductPriceReference } from "@/lib/price";
 import { marketPath } from "@/lib/market/paths";
 import type { PublicMarket } from "@/lib/market/types";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
+import { hasVerifiedAmazonOffer } from "@/lib/market/verified-destinations";
 import { ProductGarmentPlate } from "./ProductGarmentPlate";
 import { AffiliateButton } from "./AffiliateButton";
 
@@ -25,11 +26,18 @@ export function ProductCard({
 }: ProductCardProps) {
   const distinction = awardOverride || product.editorialDistinction;
   const directPartner = AFFILIATE_PARTNERS[product.affiliateLinks.direct.merchant];
-  const directUrl = buildMerchantUrl(
-    product.affiliateLinks.direct.merchant,
-    product.affiliateLinks.direct.url
+  const directDestination = product.affiliateLinks.direct.url.trim();
+  const directUrl = directDestination
+    ? buildMerchantUrl(product.affiliateLinks.direct.merchant, directDestination)
+    : "";
+  const showAmazon = hasVerifiedAmazonOffer(
+    product.affiliateLinks.amazon.asin,
+    product.affiliateLinks.amazon.affiliateUrl,
   );
-  const amazonUrl = buildMerchantUrl("amazon", "", product.affiliateLinks.amazon);
+  const amazonUrl = showAmazon
+    ? buildMerchantUrl("amazon", "", product.affiliateLinks.amazon)
+    : null;
+  const hasPurchaseOption = Boolean(directUrl || amazonUrl);
 
   return (
     <article className="bg-white border border-stone-200 flex flex-col justify-between transition-colors hover:border-navy-900/35">
@@ -154,6 +162,7 @@ export function ProductCard({
             fullWidth
           />
           ) : null}
+          {amazonUrl ? (
           <AffiliateButton
             href={amazonUrl}
             label="Check on Amazon"
@@ -166,7 +175,13 @@ export function ProductCard({
             size="sm"
             fullWidth
           />
+          ) : null}
         </div>
+        {!hasPurchaseOption ? (
+          <p className="text-[11px] text-slate-600 leading-relaxed">
+            No verified purchase destination is available for this market.
+          </p>
+        ) : null}
         <div className="flex items-center justify-between pt-1 text-[11px] text-slate-600">
           <span>Research updated {product.lastVerifiedDate}</span>
           <Link

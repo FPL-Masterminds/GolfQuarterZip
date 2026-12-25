@@ -17,6 +17,7 @@ import {
   getPublishedProductsBySlugs,
 } from "@/lib/catalog";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
+import { hasVerifiedAmazonOffer } from "@/lib/market/verified-destinations";
 import { buildProductSchema } from "@/lib/schema";
 import { formatProductPrice, formatProductPriceReference } from "@/lib/price";
 import { marketPath } from "@/lib/market/paths";
@@ -84,11 +85,17 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
 
   const directPartner =
     AFFILIATE_PARTNERS[product.affiliateLinks.direct.merchant];
-  const directUrl = buildMerchantUrl(
-    product.affiliateLinks.direct.merchant,
-    product.affiliateLinks.direct.url
+  const directDestination = product.affiliateLinks.direct.url.trim();
+  const directUrl = directDestination
+    ? buildMerchantUrl(product.affiliateLinks.direct.merchant, directDestination)
+    : "";
+  const showAmazon = hasVerifiedAmazonOffer(
+    product.affiliateLinks.amazon.asin,
+    product.affiliateLinks.amazon.affiliateUrl,
   );
-  const amazonUrl = buildMerchantUrl("amazon", "", product.affiliateLinks.amazon);
+  const amazonUrl = showAmazon
+    ? buildMerchantUrl("amazon", "", product.affiliateLinks.amazon)
+    : null;
   const retailerPartner = product.affiliateLinks.retailer
     ? AFFILIATE_PARTNERS[product.affiliateLinks.retailer.merchant]
     : null;
@@ -98,6 +105,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
         product.affiliateLinks.retailer.url
       )
     : null;
+  const hasPurchaseOption = Boolean(directUrl || amazonUrl || (retailerPartner && retailerUrl));
 
   const alternatives = await getPublishedProductsBySlugs(product.alternativeSlugs, market);
   const catalogueSize = (await getPublishedProducts(market)).length;
@@ -236,6 +244,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                       fullWidth
                     />
                     ) : null}
+                    {amazonUrl ? (
                     <AffiliateButton
                       href={amazonUrl}
                       label="Check Price on Amazon"
@@ -247,6 +256,12 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                       variant="secondary"
                       fullWidth
                     />
+                    ) : null}
+                    {!hasPurchaseOption ? (
+                      <p className="sm:col-span-2 text-sm text-slate-700 leading-relaxed">
+                        No verified purchase destination is available for this market.
+                      </p>
+                    ) : null}
                   </div>
                   {retailerPartner && retailerUrl && product.affiliateLinks.retailer && (
                     <AffiliateButton
@@ -276,9 +291,11 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                           ? "Displayed price is a verified UK reference figure from our catalogue research."
                           : "Displayed price is a verified US reference figure from our catalogue research."
                         : market === "UK"
-                          ? "We have not yet verified a UK reference price for this model. Use retailer links for current GBP pricing."
-                          : "We have not verified a live US retail price for this model. Use retailer links for current USD pricing."}{" "}
-                  Click any merchant link to check real-time availability.
+                          ? "We have not yet verified a UK reference price for this model."
+                          : "We have not verified a live US retail price for this model."}{" "}
+                  {hasPurchaseOption
+                    ? "Click any merchant link to check real-time availability."
+                    : "No verified purchase destination is available for this market."}
                 </p>
               </div>
 
