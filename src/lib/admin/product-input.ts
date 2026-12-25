@@ -61,7 +61,7 @@ export interface ValidatedProduct {
   amazonUkUrl: string | null;
   affiliateUrl: string | null;
   categories: string[];
-  gender: "men" | "women";
+  gender: "men" | "women" | "junior";
   priceAmount: number | null;
   priceCurrency: "USD" | "GBP" | null;
   description: string | null;
@@ -102,7 +102,13 @@ function slugify(value: string): string {
 
 function brandSlugFor(brandName: string): string {
   const match = BRANDS.find((brand) => brand.name.toLowerCase() === brandName.trim().toLowerCase());
-  return match?.slug ?? "";
+  if (match?.slug) return match.slug;
+  return brandName
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, " ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
 }
 
 export function validateProductInput(
@@ -173,9 +179,10 @@ export function validateProductInput(
     errors.push("Choose at least one category.");
   }
 
-  const gender = input.gender === "women" ? "women" : input.gender === "men" ? "men" : null;
+  const gender =
+    input.gender === "women" ? "women" : input.gender === "men" ? "men" : input.gender === "junior" ? "junior" : null;
   if (!partial || isTouched("gender")) {
-    if (!gender) errors.push("Gender must be men or women.");
+    if (!gender) errors.push("Gender must be men, women, or junior.");
   }
 
   let priceAmount: number | null = null;
@@ -274,7 +281,14 @@ export function validateProductInput(
   }
 
   const resolvedGender =
-    gender ?? (partial && input.gender === "women" ? "women" : partial && input.gender === "men" ? "men" : null);
+    gender ??
+    (partial && input.gender === "women"
+      ? "women"
+      : partial && input.gender === "men"
+        ? "men"
+        : partial && input.gender === "junior"
+          ? "junior"
+          : null);
   if (errors.length > 0 || !resolvedGender || !isPublicationStatus(status)) return { errors };
 
   const resolvedCategories =

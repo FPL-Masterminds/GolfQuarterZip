@@ -5,6 +5,7 @@ import { getPublishedProductsBySlugs } from "@/lib/catalog";
 import type { PublicMarket } from "@/lib/market/types";
 import { marketPath } from "@/lib/market/paths";
 import { getGuidesBySlugs } from "@/lib/guides";
+import { localizeMarketCopy } from "@/lib/market/editorial";
 import { buildArticleSchema, buildFaqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { DisclosureBanner } from "./DisclosureBanner";
@@ -112,7 +113,7 @@ export async function CommercialPageTemplate({
           market={market}
           products={products}
           title={`${config.navLabel}: Side-by-Side Comparison`}
-          subtitle="Verified fiber blends, fit cuts, warmth ratings, and official US reference MSRPs."
+          subtitle="Verified fiber blends, fit cuts, warmth ratings, and market prices."
           placement={`commercial_${config.slug}_table`}
         />
 
@@ -205,7 +206,7 @@ export async function CommercialPageTemplate({
                 </h2>
               </div>
               <Link
-                href="/guides/"
+                href={marketPath("/guides/", market)}
                 className="text-xs font-semibold uppercase tracking-wider text-navy-900 hover:text-fairway-700 inline-flex items-center gap-1"
               >
                 All Guides
@@ -216,7 +217,7 @@ export async function CommercialPageTemplate({
               {relatedGuides.map((guide) => (
                 <Link
                   key={guide.slug}
-                  href={`/guides/${guide.slug}/`}
+                  href={marketPath(`/guides/${guide.slug}/`, market)}
                   className="group bg-white border border-stone-200 p-5 flex flex-col justify-between hover:border-navy-900/40 transition-colors"
                 >
                   <div>
@@ -224,10 +225,10 @@ export async function CommercialPageTemplate({
                       {guide.category}
                     </span>
                     <h3 className="font-serif text-lg font-medium text-navy-950 group-hover:text-fairway-700 leading-snug mt-1.5">
-                      {guide.title}
+                      {localizeMarketCopy(guide.title, market)}
                     </h3>
                     <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
-                      {guide.excerpt}
+                      {localizeMarketCopy(guide.excerpt, market)}
                     </p>
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-navy-900 group-hover:text-fairway-700">

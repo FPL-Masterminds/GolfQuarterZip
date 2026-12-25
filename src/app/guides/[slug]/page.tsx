@@ -9,6 +9,10 @@ import {
 } from "@/lib/guides";
 import { getPublishedProductsBySlugs } from "@/lib/catalog";
 import { COMMERCIAL_PAGES } from "@/data/commercial-pages";
+import { getRequestMarket } from "@/lib/market/server";
+import { marketPath } from "@/lib/market/paths";
+import { hreflangAlternates, marketCanonical } from "@/lib/market/seo";
+import { localizeMarketCopy } from "@/lib/market/editorial";
 import { buildArticleSchema, buildFaqSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DisclosureBanner } from "@/components/DisclosureBanner";
@@ -29,22 +33,26 @@ export async function generateMetadata({
   params,
 }: GuidePageProps): Promise<Metadata> {
   const { slug } = await params;
+  const market = await getRequestMarket();
   const guide = getGuideBySlug(slug);
   if (!guide) {
     return { title: "Guide Not Found" };
   }
 
   return {
-    title: guide.metaTitle,
-    description: guide.metaDescription,
-    alternates: { canonical: `/guides/${guide.slug}/` },
+    title: localizeMarketCopy(guide.metaTitle, market),
+    description: localizeMarketCopy(guide.metaDescription, market),
+    alternates: {
+      canonical: marketCanonical(`/guides/${guide.slug}/`, market),
+      languages: hreflangAlternates(`/guides/${guide.slug}/`),
+    },
     openGraph: {
-      title: guide.metaTitle,
-      description: guide.metaDescription,
+      title: localizeMarketCopy(guide.metaTitle, market),
+      description: localizeMarketCopy(guide.metaDescription, market),
       type: "article",
       publishedTime: guide.publishedAt,
       modifiedTime: guide.updatedAt,
-      url: `/guides/${guide.slug}/`,
+      url: marketPath(`/guides/${guide.slug}/`, market),
       images: [
         {
           url: "/images/social/og-default.jpg",
@@ -59,19 +67,34 @@ export async function generateMetadata({
 
 export default async function GuideArticlePage({ params }: GuidePageProps) {
   const { slug } = await params;
+  const market = await getRequestMarket();
   const guide = getGuideBySlug(slug);
   if (!guide) {
     notFound();
   }
 
-  const featuredProducts = await getPublishedProductsBySlugs(guide.featuredProducts);
+  const L = (text: string) => localizeMarketCopy(text, market);
+  const localizedGuide = {
+    ...guide,
+    title: L(guide.title),
+    excerpt: L(guide.excerpt),
+    metaDescription: L(guide.metaDescription),
+    content: L(guide.content),
+    keyTakeaways: guide.keyTakeaways.map(L),
+    faqs: guide.faqs.map((faq) => ({
+      question: L(faq.question),
+      answer: L(faq.answer),
+    })),
+  };
+
+  const featuredProducts = await getPublishedProductsBySlugs(guide.featuredProducts, market);
   const relatedGuides = getGuidesBySlugs(guide.relatedGuides);
   const relatedCommercial = guide.relatedCommercialPages
     .map((key) => COMMERCIAL_PAGES[key])
     .filter(Boolean);
 
   // Extract H2 headings for lightweight jump-link Table of Contents
-  const tocHeadings = guide.content
+  const tocHeadings = localizedGuide.content
     .split("\n")
     .filter((line) => line.trim().startsWith("## "))
     .map((line) => {
@@ -87,15 +110,15 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
     <>
       <JsonLd
         data={buildArticleSchema({
-          title: guide.title,
-          description: guide.metaDescription,
-          url: `/guides/${guide.slug}/`,
+          title: localizedGuide.title,
+          description: localizedGuide.metaDescription,
+          url: marketPath(`/guides/${guide.slug}/`, market),
           image: guide.featuredImage,
           publishedAt: guide.publishedAt,
           updatedAt: guide.updatedAt,
         })}
       />
-      <JsonLd data={buildFaqSchema(guide.faqs)} />
+      <JsonLd data={buildFaqSchema(localizedGuide.faqs)} />
 
       {/* Editorial Article Header */}
       <article>
@@ -103,9 +126,9 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
             <Breadcrumbs
               items={[
-                { name: "Home", href: "/" },
-                { name: "Guides", href: "/guides/" },
-                { name: guide.title, href: `/guides/${guide.slug}/` },
+                { name: "Home", href: marketPath("/", market) },
+                { name: "Guides", href: marketPath("/guides/", market) },
+                { name: localizedGuide.title, href: marketPath(`/guides/${guide.slug}/`, market) },
               ]}
             />
 
@@ -126,11 +149,11 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
                 </div>
 
                 <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.75rem] font-medium text-navy-950 tracking-tight leading-[1.12]">
-                  {guide.title}
+                  {localizedGuide.title}
                 </h1>
 
                 <p className="text-base sm:text-lg text-charcoal-800/90 leading-relaxed max-w-2xl">
-                  {guide.excerpt}
+                  {localizedGuide.excerpt}
                 </p>
 
                 <div className="text-xs text-slate-600 font-mono uppercase tracking-wider pt-1">
@@ -158,7 +181,7 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
             {/* Primary Content Column */}
             <div className="lg:col-span-8 space-y-8 min-w-0">
               {/* Quick Answer / Key Takeaways near top */}
-              {guide.keyTakeaways.length > 0 && (
+              {localizedGuide.keyTakeaways.length > 0 && (
                 <section
                   aria-label="Key takeaways"
                   className="bg-paper-100 border border-stone-200 p-6 sm:p-7 space-y-3"
@@ -167,7 +190,7 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
                     Key Takeaways
                   </div>
                   <ul className="space-y-2.5">
-                    {guide.keyTakeaways.map((point, idx) => (
+                    {localizedGuide.keyTakeaways.map((point, idx) => (
                       <li
                         key={idx}
                         className="flex items-start gap-2.5 text-sm sm:text-base text-navy-900 leading-relaxed"
@@ -186,7 +209,7 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
               <DisclosureBanner compact />
 
               {/* MDX Body */}
-              <MarkdownRenderer content={guide.content} />
+              <MarkdownRenderer content={localizedGuide.content} market={market} />
             </div>
 
             {/* Right Editorial Rail */}
@@ -226,14 +249,14 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
                     {relatedCommercial.map((hub) => (
                       <Link
                         key={hub.slug}
-                        href={`/${hub.slug}/`}
+                        href={marketPath(`/${hub.slug}/`, market)}
                         className="block p-3 bg-white border border-stone-200 hover:border-navy-900/40 transition-colors"
                       >
                         <div className="font-serif text-base font-medium text-navy-950">
-                          {hub.navLabel}
+                          {L(hub.navLabel)}
                         </div>
                         <div className="text-xs text-slate-600 mt-0.5 line-clamp-2">
-                          {hub.metaDescription}
+                          {L(hub.metaDescription)}
                         </div>
                       </Link>
                     ))}
@@ -249,6 +272,7 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
               {featuredProducts.length >= 2 && (
                 <ComparisonMatrix
                   products={featuredProducts}
+                  market={market}
                   title="Featured Quarter-Zips Compared"
                   subtitle="Side-by-side specifications for every model evaluated in this guide."
                   placement={`guide_${guide.slug}_matrix`}
@@ -260,6 +284,7 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
                   <ProductCard
                     key={product.id}
                     product={product}
+                    market={market}
                     placement={`guide_${guide.slug}_card`}
                   />
                 ))}
@@ -268,13 +293,13 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
           )}
 
           {/* Article FAQs */}
-          {guide.faqs.length > 0 && (
+          {localizedGuide.faqs.length > 0 && (
             <section className="space-y-5 max-w-4xl">
               <h2 className="font-serif text-2xl sm:text-3xl font-medium text-navy-950">
                 Frequently Asked Questions
               </h2>
               <div className="divide-y divide-stone-200 border border-stone-200 bg-white">
-                {guide.faqs.map((faq) => (
+                {localizedGuide.faqs.map((faq) => (
                   <div key={faq.question} className="p-5 sm:p-6 space-y-2">
                     <h3 className="font-serif text-lg font-semibold text-navy-950">
                       {faq.question}
@@ -301,7 +326,7 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
                   </h2>
                 </div>
                 <Link
-                  href="/guides/"
+                  href={marketPath("/guides/", market)}
                   className="text-xs font-semibold uppercase tracking-wider text-navy-900 hover:text-fairway-700 inline-flex items-center gap-1"
                 >
                   All Guides
@@ -312,7 +337,7 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
                 {relatedGuides.map((rel) => (
                   <Link
                     key={rel.slug}
-                    href={`/guides/${rel.slug}/`}
+                    href={marketPath(`/guides/${rel.slug}/`, market)}
                     className="group bg-white border border-stone-200 p-5 flex flex-col justify-between hover:border-navy-900/40 transition-colors"
                   >
                     <div>
@@ -320,10 +345,10 @@ export default async function GuideArticlePage({ params }: GuidePageProps) {
                         {rel.category}
                       </span>
                       <h3 className="font-serif text-lg font-medium text-navy-950 group-hover:text-fairway-700 leading-snug mt-1.5">
-                        {rel.title}
+                        {L(rel.title)}
                       </h3>
                       <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
-                        {rel.excerpt}
+                        {L(rel.excerpt)}
                       </p>
                     </div>
                     <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-navy-900 group-hover:text-fairway-700">

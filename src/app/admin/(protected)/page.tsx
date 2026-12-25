@@ -50,6 +50,9 @@ export default async function AdminDashboardPage() {
         <Link href="/admin/import/" className="border border-navy-950 px-4 py-2 text-sm font-semibold text-navy-950">
           Import CSV
         </Link>
+        <Link href="/admin/acquisition/" className="border border-navy-950 px-4 py-2 text-sm font-semibold text-navy-950">
+          Catalogue Acquisition
+        </Link>
       </div>
       <p className="text-sm text-slate-600">
         Amazon Creators API is not connected. Product search and live Amazon details stay unavailable until the Associates account is eligible. Manual entry and CSV import work now.

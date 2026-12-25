@@ -51,7 +51,7 @@ export default async function ProductsCatalogPage() {
               All {PRODUCTS.length} Verified Golf Quarter-Zips
             </h1>
             <p className="text-base sm:text-lg text-charcoal-800/90 leading-relaxed">
-              Filter our complete US catalog by gender, fabric weight, cold-weather
+              Filter our complete {market === "UK" ? "UK" : "US"} catalog by gender, fabric weight, cold-weather
               insulation, budget, or rain protection—then click any model for full
               manufacturer specifications, buyer observations, and retailer links.
             </p>
@@ -62,7 +62,9 @@ export default async function ProductsCatalogPage() {
                   href={marketPath(cat.href, market)}
                   className="px-3 py-1.5 text-xs font-medium bg-paper-50 border border-stone-200 text-navy-900 hover:border-navy-900/40 transition-colors"
                 >
-                  {cat.label}
+                  {market === "UK"
+                    ? cat.label.replace("Under $80 (Budget)", "Budget").replace("Premium ($125+)", "Premium")
+                    : cat.label}
                 </Link>
               ))}
             </div>

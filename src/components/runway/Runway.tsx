@@ -18,6 +18,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ProductGarmentPlate } from "@/components/ProductGarmentPlate";
 import { LOOK_IMAGE_SIZE, type ResolvedLook } from "@/data/looks";
 import { formatProductPrice } from "@/lib/price";
+import { useMarket } from "@/lib/market/context";
+import { marketPath } from "@/lib/market/paths";
 import { ProductDetail } from "./ProductDetail";
 import { initialFigureStyle, useRunwayMotion } from "./useRunwayMotion";
 import styles from "./Runway.module.css";
@@ -80,6 +82,7 @@ interface PointerTrack {
 }
 
 export function Runway({ looks }: { looks: ResolvedLook[] }) {
+  const market = useMarket();
   const count = looks.length;
   const [state, dispatch] = useReducer(reducer, {
     active: 0,
@@ -439,7 +442,7 @@ export function Runway({ looks }: { looks: ResolvedLook[] }) {
               </li>
             ))}
           </ul>
-          <Link href={look.collection.href} className={styles.textLink}>
+          <Link href={marketPath(look.collection.href, market)} className={styles.textLink}>
             {look.collection.label}
             <ArrowRight size={15} strokeWidth={1.5} aria-hidden="true" />
           </Link>

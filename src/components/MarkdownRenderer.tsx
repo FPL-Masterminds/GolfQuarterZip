@@ -1,12 +1,14 @@
 import React from "react";
 import Link from "next/link";
+import { marketPath } from "@/lib/market/paths";
+import type { PublicMarket } from "@/lib/market/types";
 
 /**
  * Lightweight zero-client-JS Markdown renderer tailored for editorial MDX articles.
  * Supports headings (##, ###), GFM comparison tables, blockquotes, ordered/unordered lists,
  * bold, italic, inline code, and internal/external links cleanly at build time.
  */
-function renderInline(text: string): React.ReactNode[] {
+function renderInline(text: string, market: PublicMarket): React.ReactNode[] {
   const tokens: React.ReactNode[] = [];
   const regex =
     /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
@@ -38,7 +40,7 @@ function renderInline(text: string): React.ReactNode[] {
         const [, label, href] = linkMatch;
         if (href.startsWith("/")) {
           tokens.push(
-            <Link key={keyIdx++} href={href}>
+            <Link key={keyIdx++} href={marketPath(href, market)}>
               {label}
             </Link>
           );
@@ -65,7 +67,13 @@ function renderInline(text: string): React.ReactNode[] {
   return tokens;
 }
 
-export function MarkdownRenderer({ content }: { content: string }) {
+export function MarkdownRenderer({
+  content,
+  market = "UK",
+}: {
+  content: string;
+  market?: PublicMarket;
+}) {
   const lines = content.split("\n");
   const blocks: React.ReactNode[] = [];
   let i = 0;
@@ -88,7 +96,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
         .replace(/(^-|-$)/g, "");
       blocks.push(
         <h2 key={blockKey++} id={id}>
-          {renderInline(text)}
+          {renderInline(text, market)}
         </h2>
       );
       i++;
@@ -98,7 +106,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
     // H3
     if (line.startsWith("### ")) {
       const text = line.replace(/^###\s+/, "");
-      blocks.push(<h3 key={blockKey++}>{renderInline(text)}</h3>);
+      blocks.push(<h3 key={blockKey++}>{renderInline(text, market)}</h3>);
       i++;
       continue;
     }
@@ -112,7 +120,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
       }
       blocks.push(
         <blockquote key={blockKey++}>
-          <p>{renderInline(quoteLines.join(" "))}</p>
+          <p>{renderInline(quoteLines.join(" "), market)}</p>
         </blockquote>
       );
       continue;
@@ -147,7 +155,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
             <thead>
               <tr>
                 {headers.map((h, idx) => (
-                  <th key={idx}>{renderInline(h)}</th>
+                  <th key={idx}>{renderInline(h, market)}</th>
                 ))}
               </tr>
             </thead>
@@ -155,7 +163,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
               {rows.map((row, rIdx) => (
                 <tr key={rIdx}>
                   {row.map((cell, cIdx) => (
-                    <td key={cIdx}>{renderInline(cell)}</td>
+                    <td key={cIdx}>{renderInline(cell, market)}</td>
                   ))}
                 </tr>
               ))}
@@ -176,7 +184,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
       blocks.push(
         <ul key={blockKey++}>
           {items.map((item, idx) => (
-            <li key={idx}>{renderInline(item)}</li>
+            <li key={idx}>{renderInline(item, market)}</li>
           ))}
         </ul>
       );
@@ -193,7 +201,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
       blocks.push(
         <ol key={blockKey++}>
           {items.map((item, idx) => (
-            <li key={idx}>{renderInline(item)}</li>
+            <li key={idx}>{renderInline(item, market)}</li>
           ))}
         </ol>
       );
@@ -214,7 +222,7 @@ export function MarkdownRenderer({ content }: { content: string }) {
       paraLines.push(lines[i].trim());
       i++;
     }
-    blocks.push(<p key={blockKey++}>{renderInline(paraLines.join(" "))}</p>);
+    blocks.push(<p key={blockKey++}>{renderInline(paraLines.join(" "), market)}</p>);
   }
 
   return <div className="editorial-prose">{blocks}</div>;

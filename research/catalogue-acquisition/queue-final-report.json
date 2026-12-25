@@ -1,0 +1,1435 @@
+{
+  "initialCandidateCount": 291,
+  "distinctReviewModelsBeforeProcessing": 184,
+  "confirmedGolfMidlayers": 163,
+  "likelyGolfMidlayers": 0,
+  "relatedGolfApparel": 5,
+  "rejectedProducts": 112,
+  "exactDuplicates": 102,
+  "colourwayGroups": 53,
+  "ukUsCatalogueMatches": 22,
+  "existingProductMatches": 23,
+  "automaticallyApproved": 163,
+  "productsImported": 163,
+  "remainingManualReview": 6,
+  "genuineProductsInDatabase": 162,
+  "publishedProducts": 23,
+  "unpublishedGenuineProducts": 139,
+  "quarantinedCatalogueRows": 10,
+  "productsWithVerifiedRetailerDestinations": 157,
+  "productsWithVerifiedAmazonMatches": 4,
+  "productsMissingCommercialInformation": 5,
+  "targetReached": true,
+  "reviewQueue": [
+    {
+      "brandName": "Callaway",
+      "name": "Mens Quarter Zip Wind Shirt",
+      "reason": "Related golf apparel. Garment is golf outerwear or windwear rather than a core midlayer.",
+      "score": 80,
+      "sourceUrl": "https://www.callawayapparel.com/products/mens-14-zip-windshirt-black-cgm505su-002"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Weather Series Half Zip Golf Jacket",
+      "reason": "Confirmed golf midlayer. Conflicting manufacturer information: title and description disagree on half-zip versus full-zip construction.",
+      "score": 100,
+      "sourceUrl": "https://www.callawayapparel.com/products/weather-series-full-zip-golf-jacket-cgrff0e4"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Lightweight Mixed Media Half Zip Windwear",
+      "reason": "Related golf apparel. Garment is golf outerwear or windwear rather than a core midlayer.",
+      "score": 80,
+      "sourceUrl": "https://www.callawayapparel.com/products/light-weight-mixed-media-12-zip-windwear-cgkfe075"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Ridge Longsleeve Shirt",
+      "reason": "Related golf apparel. Long-sleeve golf top without confirmed midlayer construction.",
+      "score": 80,
+      "sourceUrl": "https://macadegolf.com/products/ridge-longsleeve-shirt-brown"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Ridge Longsleeve Shirt",
+      "reason": "Related golf apparel. Long-sleeve golf top without confirmed midlayer construction.",
+      "score": 80,
+      "sourceUrl": "https://macadegolf.com/products/ridge-longsleeve-shirt-brown-1"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Cloud Shirt Jacket",
+      "reason": "Related golf apparel. Garment is golf outerwear or windwear rather than a core midlayer.",
+      "score": 80,
+      "sourceUrl": "https://travismathew.com/products/cloud-shirt-jacket"
+    }
+  ],
+  "importedProducts": [
+    {
+      "brandName": "Callaway",
+      "name": "Big & Tall Lightweight Quarter Zip Golf Pullover",
+      "gender": "men",
+      "styleCode": "CGKFDR2X",
+      "sourceUrl": "https://www.callawayapparel.com/products/lightweight-quarter-zip-golf-pullover-cgkfdr2x",
+      "matchedProductId": "admin-callaway-big-tall-lightweight-quarter-zip-golf-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Big & Tall Ottoman Quarter Zip",
+      "gender": "men",
+      "styleCode": "CGKFDC5X",
+      "sourceUrl": "https://www.callawayapparel.com/products/ottoman-quarter-zip-golf-base-layer-top-cgkfdc5x",
+      "matchedProductId": "admin-callaway-big-tall-ottoman-quarter-zip"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Big & Tall Solid Sun Quarter Zip Pullover",
+      "gender": "men",
+      "styleCode": "CGKSEK2X",
+      "sourceUrl": "https://www.callawayapparel.com/products/big-tall-solid-sun-14-zip-pullover-cgksek2x",
+      "matchedProductId": "admin-callaway-big-tall-solid-sun-quarter-zip-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Callaway Legacy Collection™ Mens Logo Block Quarter Zip Golf Sweater",
+      "gender": "men",
+      "styleCode": "CGKSF0N6",
+      "sourceUrl": "https://www.callawayapparel.com/products/callaway-legacy-collection-logo-block-14-zip-golf-sweater-cgksf0n6",
+      "matchedProductId": "admin-callaway-callaway-legacy-collection-mens-logo-block-quarter-zip-golf-sweater"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Aquapel Ultra Light Quarter Zip Pullover",
+      "gender": "men",
+      "styleCode": "CGKFB050",
+      "sourceUrl": "https://www.callawayapparel.com/products/aquapel-ultra-light-14-zip-pullover-cgkfb050",
+      "matchedProductId": "admin-callaway-mens-aquapel-ultra-light-quarter-zip-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Chev Jacquard Midweight Quarter Zip",
+      "gender": "men",
+      "styleCode": "CGKFG0A5",
+      "sourceUrl": "https://www.callawayapparel.com/products/chev-jacquard-midweight-quarter-zip-cgkfg0a5",
+      "matchedProductId": "admin-callaway-mens-chev-jacquard-midweight-quarter-zip"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Fleece Quarter Zip Golf Base Layer",
+      "gender": "men",
+      "styleCode": "CGKFF0N4",
+      "sourceUrl": "https://www.callawayapparel.com/products/fleece-14-zip-golf-base-layer-cgkff0n4",
+      "matchedProductId": "admin-callaway-mens-fleece-quarter-zip-golf-base-layer"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Heathered Block Quarter Zip Golf Jacket",
+      "gender": "men",
+      "styleCode": "CGRFD0J7",
+      "sourceUrl": "https://www.callawayapparel.com/products/heathered-block-quarter-zip-golf-jacket-cgrfd0j7",
+      "matchedProductId": "admin-callaway-mens-heathered-block-quarter-zip-golf-jacket"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Lightweight Lux Touch Quarter Zip",
+      "gender": "men",
+      "styleCode": "CGKFG0A0",
+      "sourceUrl": "https://www.callawayapparel.com/products/lightweight-lux-touch-quarter-zip-cgkfg0a0",
+      "matchedProductId": "admin-callaway-mens-lightweight-lux-touch-quarter-zip"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Lightweight Quarter Zip Pullover",
+      "gender": "men",
+      "styleCode": "CGKFD0R2",
+      "sourceUrl": "https://www.callawayapparel.com/products/lightweight-14-zip-golf-pullover-cgkfd0r2",
+      "matchedProductId": "callaway-lightweight-cgkfd0r2"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Midweight Argyle Quarter Zip",
+      "gender": "men",
+      "styleCode": "CGKFG0R9",
+      "sourceUrl": "https://www.callawayapparel.com/products/midweight-argyle-quarter-zip-cgkfg0r9",
+      "matchedProductId": "admin-callaway-mens-midweight-argyle-quarter-zip"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Ottoman Quarter Zip Golf Base Layer",
+      "gender": "men",
+      "styleCode": "CGKFD0C5",
+      "sourceUrl": "https://www.callawayapparel.com/products/ottoman-quarter-zip-golf-base-layer-cgkfd0c5",
+      "matchedProductId": "admin-callaway-mens-ottoman-quarter-zip-golf-base-layer"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Premium Cashmere Quarter Zip Golf Sweater",
+      "gender": "men",
+      "styleCode": "CGGSE0B9",
+      "sourceUrl": "https://www.callawayapparel.com/products/premium-luxe-cashmere-golf-sweater-cggse0b9",
+      "matchedProductId": "admin-callaway-mens-premium-cashmere-quarter-zip-golf-sweater"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Soft Touch Blocked Golf Base Layer",
+      "gender": "men",
+      "styleCode": "CGKFF011",
+      "sourceUrl": "https://www.callawayapparel.com/products/soft-touch-blocked-golf-base-layer-cgkff011",
+      "matchedProductId": "admin-callaway-mens-soft-touch-blocked-golf-base-layer"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Waffle Quarter Zip Golf Pullover",
+      "gender": "men",
+      "styleCode": "CGKFC009",
+      "sourceUrl": "https://www.callawayapparel.com/products/waffle-14-zip-golf-pullover-cgkfc009",
+      "matchedProductId": "admin-callaway-mens-waffle-quarter-zip-golf-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Mens Waffle Quarter Zip Long Sleeve",
+      "gender": "men",
+      "styleCode": "CGKFF0Q0",
+      "sourceUrl": "https://www.callawayapparel.com/products/mens-waffle-14-zip-long-sleeve-cgkff0q0",
+      "matchedProductId": "admin-callaway-mens-waffle-quarter-zip-long-sleeve"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Solid Sun Protection Quarter Zip Golf Pullover",
+      "gender": "men",
+      "styleCode": "CGKSE0K2",
+      "sourceUrl": "https://www.callawayapparel.com/products/solid-sun-protection-14-zip-golf-pullover-cgkse0k2",
+      "matchedProductId": "admin-callaway-solid-sun-protection-quarter-zip-golf-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Textured Quarter Zip Golf Pullover",
+      "gender": "men",
+      "styleCode": "CGKFE041",
+      "sourceUrl": "https://www.callawayapparel.com/products/textured-14-zip-golf-pullover-cgkfe041",
+      "matchedProductId": "admin-callaway-textured-quarter-zip-golf-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Thermal Quarter Zip Mock Merino Wool Pullover",
+      "gender": "men",
+      "styleCode": "CGGR8014",
+      "sourceUrl": "https://www.callawayapparel.com/products/thermal-merino-wool-14-zip-long-sleeve-golf-sweater-cggr8014",
+      "matchedProductId": "admin-callaway-thermal-quarter-zip-mock-merino-wool-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Ultra Light Aquapel Quarter Zip Golf Pullover",
+      "gender": "men",
+      "styleCode": "CGKFC014",
+      "sourceUrl": "https://www.callawayapparel.com/products/ultra-light-aquapel-14-zip-golf-pullover-blue-cgkfc014gg-410",
+      "matchedProductId": "admin-callaway-ultra-light-aquapel-quarter-zip-golf-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Women's 1/4 Zip Golf Pullover",
+      "gender": "women",
+      "styleCode": "CGKFA0V1RT",
+      "sourceUrl": "https://www.callawayapparel.com/products/womens-14-zip-pullover-gray-cgkfa0v1rt-096",
+      "matchedProductId": "callaway-womens-cgkfa0v1rt"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Chevron Gradient Sweater",
+      "gender": "women",
+      "styleCode": "CGGFG0C1",
+      "sourceUrl": "https://www.callawayapparel.com/products/chevron-gradient-sweater-cggfg0c1",
+      "matchedProductId": "admin-callaway-womens-chevron-gradient-sweater"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Geo Printed Sun Protection",
+      "gender": "women",
+      "styleCode": "CGKSF600",
+      "sourceUrl": "https://www.callawayapparel.com/products/sun-protection-chevron-geo-print-golf-shirt-cgksf600",
+      "matchedProductId": "admin-callaway-womens-geo-printed-sun-protection"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Geometric Floral Print Golf Shirt",
+      "gender": "women",
+      "styleCode": "CGKSE900GG",
+      "sourceUrl": "https://www.callawayapparel.com/products/geometric-floral-print-golf-shirt-pink-cgkse900gg-695",
+      "matchedProductId": "admin-callaway-womens-geometric-floral-print-golf-shirt"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Hexagon Confetti Print Sun Protection Quarter Zip Golf Pullover",
+      "gender": "women",
+      "styleCode": "CGKFE590",
+      "sourceUrl": "https://www.callawayapparel.com/products/hexagon-confetti-print-sun-protection-14-zip-golf-pullover-cgkfe590",
+      "matchedProductId": "admin-callaway-womens-hexagon-confetti-print-sun-protection-quarter-zip-golf-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Lightweight Cropped Quarter Zip",
+      "gender": "women",
+      "styleCode": "CGKSF0V9",
+      "sourceUrl": "https://www.callawayapparel.com/products/lightweight-cropped-14-zip-golf-shirt-with-side-slits-cgksf0v9",
+      "matchedProductId": "admin-callaway-womens-lightweight-cropped-quarter-zip"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Long Sleeve Engineered Stripe Golf Shirt",
+      "gender": "women",
+      "styleCode": "CGKJSCH6",
+      "sourceUrl": "https://www.callawayapparel.com/products/engineered-stripe-golf-shirt-cgkjsch6",
+      "matchedProductId": "admin-callaway-womens-long-sleeve-engineered-stripe-golf-shirt"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Mid Weight Ottoman Quilted Fleece Quarter Zip Sweater",
+      "gender": "women",
+      "styleCode": "CGKFD0P5RT",
+      "sourceUrl": "https://www.callawayapparel.com/products/womens-mid-weight-ottoman-quilted-fleece-14-zip-sweater-gray-cgkfd0p5rt-060",
+      "matchedProductId": "admin-callaway-womens-mid-weight-ottoman-quilted-fleece-quarter-zip-sweater"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Midweight Patterned Thermal Quarter Zip Pullover",
+      "gender": "women",
+      "styleCode": "CGKFG033",
+      "sourceUrl": "https://www.callawayapparel.com/products/midweight-patterned-thermal-quarter-zip-pullover-cgkfg033",
+      "matchedProductId": "admin-callaway-womens-midweight-patterned-thermal-quarter-zip-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Midweight Textured Half Zip",
+      "gender": "women",
+      "styleCode": "CGKFG0D2",
+      "sourceUrl": "https://www.callawayapparel.com/products/midweight-textured-half-zip-cgkfg0d2",
+      "matchedProductId": "admin-callaway-womens-midweight-textured-half-zip"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Perforated Woven Cropped Quarter Zip",
+      "gender": "women",
+      "styleCode": "CGJSF600",
+      "sourceUrl": "https://www.callawayapparel.com/products/lightweight-perforated-woven-cropped-14-zip-golf-shirt-cgjsf600",
+      "matchedProductId": "admin-callaway-womens-perforated-woven-cropped-quarter-zip"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Quarter Zip Brushed Heather Pullover",
+      "gender": "women",
+      "styleCode": "CGKSF0V7",
+      "sourceUrl": "https://www.callawayapparel.com/products/womens-brushed-heather-pullover-cgksf0v7",
+      "matchedProductId": "admin-callaway-womens-quarter-zip-brushed-heather-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Quarter Zip Seams Long Sleeve Top",
+      "gender": "women",
+      "styleCode": "CGKFC0A0GG",
+      "sourceUrl": "https://www.callawayapparel.com/products/14-zip-seams-long-sleeve-top-blue-cgkfc0a0gg-498",
+      "matchedProductId": "admin-callaway-womens-quarter-zip-seams-long-sleeve-top"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Quarter Zip Sweater",
+      "gender": "women",
+      "styleCode": "CGGFF0V6",
+      "sourceUrl": "https://www.callawayapparel.com/products/womens-quarter-zip-sweater-cggff0v6",
+      "matchedProductId": "admin-callaway-womens-quarter-zip-sweater"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Summer Abstract Floral Printed Pullover",
+      "gender": "women",
+      "styleCode": "CGKSF500",
+      "sourceUrl": "https://www.callawayapparel.com/products/sun-protection-summer-abstract-print-golf-shirt-cgksf500",
+      "matchedProductId": "admin-callaway-womens-summer-abstract-floral-printed-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Textured Abstract Print Sun Protection Quarter Zip Golf Pullover",
+      "gender": "women",
+      "styleCode": "CGKFE110GG",
+      "sourceUrl": "https://www.callawayapparel.com/products/textured-abstract-print-sun-protection-14-zip-golf-pullover-black-cgkfe110gg-002",
+      "matchedProductId": "admin-callaway-womens-textured-abstract-print-sun-protection-quarter-zip-golf-pullover"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Two-Tone Geometric Print Golf Shirt",
+      "gender": "women",
+      "styleCode": "CGKSE600",
+      "sourceUrl": "https://www.callawayapparel.com/products/two-tone-geometric-print-golf-shirt-cgkse600",
+      "matchedProductId": "admin-callaway-womens-two-tone-geometric-print-golf-shirt"
+    },
+    {
+      "brandName": "Callaway",
+      "name": "Womens Water Repellent Quarter Zip Pullover",
+      "gender": "women",
+      "styleCode": "CGW545SU",
+      "sourceUrl": "https://www.callawayapparel.com/products/water-repellent-14-zip-pullover-black-cgw545su-001",
+      "matchedProductId": "admin-callaway-womens-water-repellent-quarter-zip-pullover"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "Approach Quarter-Zip",
+      "gender": "men",
+      "styleCode": null,
+      "sourceUrl": "https://www.footjoy.com/product/men/apparel-men/apparel-men-basemidlayers/approach-quarter-zip/001PIN.html",
+      "matchedProductId": "admin-footjoy-approach-quarter-zip"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "Hybrid Quarter-Zip Women",
+      "gender": "women",
+      "styleCode": "36777",
+      "sourceUrl": "https://www.footjoy.com/women/golf-apparel/base-mid-layers/hybrid-quarter-zip-women/045VAL.html",
+      "matchedProductId": "admin-footjoy-hybrid-quarter-zip-women"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "Lightweight Solid Mid-Layer",
+      "gender": "men",
+      "styleCode": "30486",
+      "sourceUrl": "https://www.footjoy.com/men/golf-apparel/base-mid-layers/lightweight-solid-mid-layer/056MAR.html",
+      "matchedProductId": "admin-footjoy-lightweight-solid-mid-layer"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "Micro Fleece Quarter-Zip Women",
+      "gender": "women",
+      "styleCode": "040DOR",
+      "sourceUrl": "https://www.footjoy.com/product/040DOR",
+      "matchedProductId": "admin-footjoy-micro-fleece-quarter-zip-women"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "Quarter-Zip Mid-Layer Women",
+      "gender": "women",
+      "styleCode": "31796",
+      "sourceUrl": "https://www.footjoy.com/product/women/apparel-women/apparel-women-basemidlayers/quarter-zip-mid-layer-women/31796-XL.html",
+      "matchedProductId": "admin-footjoy-quarter-zip-mid-layer-women"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "Raglan Block Quarter-Zip",
+      "gender": "men",
+      "styleCode": "023DOR",
+      "sourceUrl": "https://www.footjoy.com/product/men/apparel-men/apparel-men-basemidlayers/raglan-block-quarter-zip/023DOR.html",
+      "matchedProductId": "admin-footjoy-raglan-block-quarter-zip"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "TempoSeries Tech Mid-Layer 1/4 Zip",
+      "gender": "men",
+      "styleCode": "032NAN",
+      "sourceUrl": "https://www.footjoy.com/product/men/apparel-men/apparel-men-basemidlayers/temposeries-tech-mid-layer/032NAN.html",
+      "matchedProductId": "fj-temposeries-tech-032nan"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "ThermoSeries Hybrid Mid-Layer",
+      "gender": "men",
+      "styleCode": "36884",
+      "sourceUrl": "https://www.footjoy.com/men/golf-apparel/base-mid-layers/thermoseries-hybrid-mid-layer/33PINS.html",
+      "matchedProductId": "admin-footjoy-thermoseries-hybrid-mid-layer"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "ThermoSeries Textured Half-Zip Pullover",
+      "gender": "men",
+      "styleCode": "031DOR",
+      "sourceUrl": "https://www.footjoy.com/product/men/apparel-men/apparel-men-basemidlayers/thermoseries-textured-half-zip-pullover/031DOR.html",
+      "matchedProductId": "fj-thermoseries-031dor"
+    },
+    {
+      "brandName": "FootJoy",
+      "name": "Women's 1/4 Zip ThermoSeries Midlayer",
+      "gender": "women",
+      "styleCode": "30689",
+      "sourceUrl": "https://www.footjoy.com/product/apparel/1-4-zip-thermoseries-midlayer/066PIN.html",
+      "matchedProductId": "fj-womens-thermoseries-30689"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Daffy Insulating Golf Mid Layer",
+      "gender": "men",
+      "styleCode": null,
+      "sourceUrl": "https://www.galvingreen.com/products/daffy-insulating-golf-mid-layer-navy-storm-blue",
+      "matchedProductId": "admin-galvin-green-daffy-insulating-golf-mid-layer"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Darla",
+      "gender": "women",
+      "styleCode": "C010009894",
+      "sourceUrl": "https://www.galvingreen.com/products/darla-insulating-golf-mid-layer-navy",
+      "matchedProductId": "admin-galvin-green-darla"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Darryl",
+      "gender": "men",
+      "styleCode": "C010010194",
+      "sourceUrl": "https://www.galvingreen.com/products/darryl-insulating-golf-mid-layer-navy",
+      "matchedProductId": "admin-galvin-green-darryl"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Daxton Insulating Golf Mid Layer",
+      "gender": "men",
+      "styleCode": "G12429416",
+      "sourceUrl": "https://www.galvingreen.com/products/daxton-insulating-mid-layer-orange",
+      "matchedProductId": "admin-galvin-green-daxton-insulating-golf-mid-layer"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Dayton",
+      "gender": "men",
+      "styleCode": "C010022292",
+      "sourceUrl": "https://www.galvingreen.com/products/dayton-limited-edition-insulating-golf-mid-layer-blue-navy",
+      "matchedProductId": "admin-galvin-green-dayton"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Dion Insulating Golf Mid Layer",
+      "gender": "men",
+      "styleCode": "C01000429403",
+      "sourceUrl": "https://www.galvingreen.com/products/dion-insulating-golf-mid-layer-black",
+      "matchedProductId": "admin-galvin-green-dion-insulating-golf-mid-layer"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Diora",
+      "gender": "women",
+      "styleCode": "C010004487",
+      "sourceUrl": "https://www.galvingreen.com/products/diora-insulating-mid-layer-sand-melange",
+      "matchedProductId": "admin-galvin-green-diora"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Dixon Insulating Golf Mid Layer",
+      "gender": "men",
+      "styleCode": "C01000329091",
+      "sourceUrl": "https://www.galvingreen.com/products/dixon-insulating-mid-layer-light-grey",
+      "matchedProductId": "admin-galvin-green-dixon-insulating-golf-mid-layer"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Don",
+      "gender": "men",
+      "styleCode": "C010010093",
+      "sourceUrl": "https://www.galvingreen.com/products/don-insulating-golf-mid-layer-navy-white",
+      "matchedProductId": "admin-galvin-green-don"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Drake",
+      "gender": "men",
+      "styleCode": "C010002194",
+      "sourceUrl": "https://www.galvingreen.com/products/drake-insulating-mid-layer-navy",
+      "matchedProductId": "gg-drake-insula"
+    },
+    {
+      "brandName": "Galvin Green",
+      "name": "Drake INSULA™ Half-Zip Mid-Layer",
+      "gender": "men",
+      "styleCode": "C01000219403",
+      "sourceUrl": "https://www.galvingreen.com/products/drake-insulating-mid-layer-black",
+      "matchedProductId": "gg-drake-insula"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "2027 Ryder Cup Tour Tech Midlayer",
+      "gender": "men",
+      "styleCode": "GMJS18691",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/tour-tech-midlayer-black",
+      "matchedProductId": "admin-j-lindeberg-2027-ryder-cup-tour-tech-midlayer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Adiola Quarter Zip Mid Layer",
+      "gender": "women",
+      "styleCode": "GWJS14460",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/adiola-quarter-zip-mid-layer-black-2",
+      "matchedProductId": "admin-j-lindeberg-adiola-quarter-zip-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Alya Vent Mid Layer",
+      "gender": "women",
+      "styleCode": "GWJS16001",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/alya-vent-mid-layer-black",
+      "matchedProductId": "admin-j-lindeberg-alya-vent-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Blake Zip Mid Layer",
+      "gender": "men",
+      "styleCode": "GMJS14689",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/blake-zip-mid-layer-jl-navy",
+      "matchedProductId": "admin-j-lindeberg-blake-zip-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Finn Quarter Zip Mid Layer",
+      "gender": "men",
+      "styleCode": "GMJS16157",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/finn-quarter-zip-mid-layer-forest-biome",
+      "matchedProductId": "admin-j-lindeberg-finn-quarter-zip-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Fleece Mid Layer",
+      "gender": "men",
+      "styleCode": "GMJS16598",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/fleece-mid-layer-jl-navy",
+      "matchedProductId": "admin-j-lindeberg-fleece-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Heath Strike Mid Layer",
+      "gender": "men",
+      "styleCode": "GMJS14691",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/heath-strike-mid-layer-forget-me-not",
+      "matchedProductId": "admin-j-lindeberg-heath-strike-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Kiyan Quarter Zip Sweater",
+      "gender": "men",
+      "styleCode": "BMKW16992",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/kiyan-quarter-zip-sweater-black-1",
+      "matchedProductId": "admin-j-lindeberg-kiyan-quarter-zip-sweater"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Lassy Quarter Zip Mid layer",
+      "gender": "men",
+      "styleCode": "GMJS16160",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/lassy-quarter-zip-mid-layer-black",
+      "matchedProductId": "admin-j-lindeberg-lassy-quarter-zip-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Leon Quarter Zip Mid Layer",
+      "gender": "men",
+      "styleCode": "7310424144314",
+      "sourceUrl": "https://www.jlindebergusa.com/products/leon-quarter-zip-mid-layer-moonbeam-ss26",
+      "matchedProductId": "admin-j-lindeberg-leon-quarter-zip-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Lukas Quarter Zip Mid Layer",
+      "gender": "men",
+      "styleCode": "GMJS14693",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/lukas-quarter-zip-mid-layer-white-1",
+      "matchedProductId": "admin-j-lindeberg-lukas-quarter-zip-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Selena Quarter Zip Mid Layer",
+      "gender": "women",
+      "styleCode": "GWJS16248",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/selena-quarter-zip-mid-layer-jl-navy",
+      "matchedProductId": "admin-j-lindeberg-selena-quarter-zip-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Tour Tech Mid Layer",
+      "gender": "women",
+      "styleCode": "GWJS16400",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/tour-tech-mid-layer-orchid-bouquet",
+      "matchedProductId": "admin-j-lindeberg-women-s-tour-tech-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Tour Tech Mid Layer",
+      "gender": "women",
+      "styleCode": "7310424382020",
+      "sourceUrl": "https://www.jlindebergusa.com/products/tour-tech-mid-layer-jl-navy-fw26-w",
+      "matchedProductId": "admin-j-lindeberg-women-s-tour-tech-mid-layer"
+    },
+    {
+      "brandName": "J.Lindeberg",
+      "name": "Tour Tech Mid Layer",
+      "gender": "men",
+      "styleCode": "GMJS14695",
+      "sourceUrl": "https://www.jlindeberg.com/en-gb/products/tour-tech-mid-layer-baltic-sea",
+      "matchedProductId": "admin-j-lindeberg-tour-tech-mid-layer"
+    },
+    {
+      "brandName": "MAELREG",
+      "name": "Lightweight Golf Quarter-Zip Pullover",
+      "gender": "men",
+      "styleCode": "ML-LW-QZ",
+      "sourceUrl": "https://www.maelreg.com/products/lightweight-golf-quarter-zip-pullover",
+      "matchedProductId": "maelreg-lightweight-qz"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Bridge Merino Quarter Zip",
+      "gender": "men",
+      "styleCode": "MSW2535700",
+      "sourceUrl": "https://macadegolf.com/products/bridge-black-mernio-quarter-zip",
+      "matchedProductId": "admin-macade-men-s-bridge-merino-quarter-zip"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Bridge Merino Quarter Zip",
+      "gender": "women",
+      "styleCode": "WSW2523000",
+      "sourceUrl": "https://macadegolf.com/products/bridge-black-merino-quarter-zip",
+      "matchedProductId": "admin-macade-bridge-merino-quarter-zip"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Dawn Long-Sleeve Bomber Shirt",
+      "gender": "women",
+      "styleCode": "WSW2652018",
+      "sourceUrl": "https://macadegolf.com/products/dawn-mauve-long-sleeve-bomber-shirt",
+      "matchedProductId": "admin-macade-dawn-long-sleeve-bomber-shirt"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Flow Light Half Zip",
+      "gender": "women",
+      "styleCode": "WSW2761915",
+      "sourceUrl": "https://macadegolf.com/products/flow-light-half-zip-camel",
+      "matchedProductId": "admin-macade-flow-light-half-zip"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Hybrid Shield TX Quarter Zip",
+      "gender": "women",
+      "styleCode": "WSW2546603",
+      "sourceUrl": "https://macadegolf.com/products/navy-hybrid-shield-tx-quarter-zip-1",
+      "matchedProductId": "admin-macade-hybrid-shield-tx-quarter-zip"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Oversized Golf Sweater",
+      "gender": "women",
+      "styleCode": "WSW2659305",
+      "sourceUrl": "https://macadegolf.com/products/oversized-golf-sweater-brown",
+      "matchedProductId": "admin-macade-oversized-golf-sweater"
+    },
+    {
+      "brandName": "Macade",
+      "name": "TX Course Quarter Zip",
+      "gender": "women",
+      "styleCode": "WSW2658746",
+      "sourceUrl": "https://macadegolf.com/products/tx-course-quarter-zip-sage",
+      "matchedProductId": "admin-macade-women-s-tx-course-quarter-zip"
+    },
+    {
+      "brandName": "Macade",
+      "name": "TX Course Quarter Zip",
+      "gender": "men",
+      "styleCode": "MSW2657800",
+      "sourceUrl": "https://macadegolf.com/products/tx-course-quarter-zip-black",
+      "matchedProductId": "admin-macade-tx-course-quarter-zip"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Therma Quarter Zip",
+      "gender": "women",
+      "styleCode": "WSW2023833",
+      "sourceUrl": "https://macadegolf.com/products/dark-blue-therma-quarter-zip",
+      "matchedProductId": "admin-macade-women-s-therma-quarter-zip"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Therma Quarter Zip",
+      "gender": "men",
+      "styleCode": "SW20230822",
+      "sourceUrl": "https://macadegolf.com/products/black-therma-quarter-zip",
+      "matchedProductId": "admin-macade-therma-quarter-zip"
+    },
+    {
+      "brandName": "Macade",
+      "name": "Zoe Flex Quarter Zip",
+      "gender": "women",
+      "styleCode": "WSW2645918",
+      "sourceUrl": "https://macadegolf.com/products/zoe-mauve-flex-quarter-zip",
+      "matchedProductId": "admin-macade-zoe-flex-quarter-zip"
+    },
+    {
+      "brandName": "Nike",
+      "name": "Dri-FIT Victory Men's Half-Zip Golf Top",
+      "gender": "men",
+      "styleCode": "DH1261",
+      "sourceUrl": "https://www.nike.com/t/dri-fit-victory-mens-half-zip-golf-top-qwTn2B",
+      "matchedProductId": "admin-nike-dri-fit-victory-men-s-half-zip-golf-top"
+    },
+    {
+      "brandName": "Nike",
+      "name": "Therma-FIT Victory Men's 1/4-Zip Golf Top",
+      "gender": "men",
+      "styleCode": "DN1947",
+      "sourceUrl": "https://www.nike.com/t/therma-fit-victory-mens-1-4-zip-golf-top-4J04F3",
+      "matchedProductId": "admin-nike-therma-fit-victory-men-s-1-4-zip-golf-top"
+    },
+    {
+      "brandName": "Nike",
+      "name": "Victory Dri-FIT Men's 1/2-Zip Golf Top",
+      "gender": "men",
+      "styleCode": "FD5837",
+      "sourceUrl": "https://www.nike.com/w/golf-hoodies-and-pullovers-23q9wz6rive",
+      "matchedProductId": "nike-victory-mens-fd5837"
+    },
+    {
+      "brandName": "Nike",
+      "name": "Victory Women's Dri-FIT 1/4-Zip Golf Top",
+      "gender": "women",
+      "styleCode": "HF6586",
+      "sourceUrl": "https://www.nike.com/t/victory-womens-dri-fit-1-4-zip-golf-top-X6vqfQ/HF6586-300",
+      "matchedProductId": "nike-victory-womens-hf6586"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "AP CLOUDSPUN Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "63559803",
+      "sourceUrl": "https://www.pumagolf.com/products/ap-cloudspun-golf-quarter-zip",
+      "matchedProductId": "admin-puma-ap-cloudspun-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Boulder 2.0 Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "63226706",
+      "sourceUrl": "https://www.pumagolf.com/products/boulder-2-golf-quarter-zip",
+      "matchedProductId": "admin-puma-boulder-2-0-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Boulder 2.0 LS Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "63767302",
+      "sourceUrl": "https://www.pumagolf.com/products/boulder-2-ls-golf-quarter-zip",
+      "matchedProductId": "admin-puma-boulder-2-0-ls-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Boy's Pure 2.0 Golf 1/4 Zip",
+      "gender": "junior",
+      "styleCode": "63114103",
+      "sourceUrl": "https://www.pumagolf.com/products/junior-boys-pure-2-golf-quarter-zip",
+      "matchedProductId": "admin-puma-boy-s-pure-2-0-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "CLOUDSPUN Fleece Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "629567",
+      "sourceUrl": "https://www.pumagolf.com/products/cloudspun-fleece-golf-quarter-zip",
+      "matchedProductId": "admin-puma-cloudspun-fleece-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "CLOUDSPUN Tech 3D LC 1/4 Zip Golf Jacket",
+      "gender": "men",
+      "styleCode": "63482509",
+      "sourceUrl": "https://www.pumagolf.com/products/cloudspun-tech-3d-lc-quarter-zip-golf-jacket",
+      "matchedProductId": "admin-puma-cloudspun-tech-3d-lc-1-4-zip-golf-jacket"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "CLOUDSPUN Tech LS 1/4 Zip Golf Jacket",
+      "gender": "men",
+      "styleCode": "63482607",
+      "sourceUrl": "https://www.pumagolf.com/products/cloudspun-tech-ls-quarter-zip-golf-jacket",
+      "matchedProductId": "puma-cloudspun-634826"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Girl's Golf 1/4 Zip",
+      "gender": "junior",
+      "styleCode": "57814113",
+      "sourceUrl": "https://www.pumagolf.com/products/junior-girls-quarter-zip-ss19",
+      "matchedProductId": "admin-puma-girl-s-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Girl's YouV Brrr Golf 1/4 Zip",
+      "gender": "junior",
+      "styleCode": "63109502",
+      "sourceUrl": "https://www.pumagolf.com/products/junior-girls-youv-brrr-golf-quarter-zip",
+      "matchedProductId": "admin-puma-girl-s-youv-brrr-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Lightweight Grid LC Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "63837405",
+      "sourceUrl": "https://www.pumagolf.com/products/lightweight-grid-lc-golf-quarter-zip",
+      "matchedProductId": "admin-puma-lightweight-grid-lc-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Pure 2.0 Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "62885809",
+      "sourceUrl": "https://www.pumagolf.com/products/pure-2-golf-quarter-zip",
+      "matchedProductId": "admin-puma-pure-2-0-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Pure Grid BN Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "64013501",
+      "sourceUrl": "https://www.pumagolf.com/products/pure-grid-bn-golf-quarter-zip",
+      "matchedProductId": "admin-puma-pure-grid-bn-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Ripguard Hybrid Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "62885702",
+      "sourceUrl": "https://www.pumagolf.com/products/ripguard-hybrid-golf-quarter-zip",
+      "matchedProductId": "admin-puma-ripguard-hybrid-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Volition Camo Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "63558201",
+      "sourceUrl": "https://www.pumagolf.com/products/volition-camo-golf-quarter-zip",
+      "matchedProductId": "admin-puma-volition-camo-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Women's AP Sweater Collared Golf 1/4 Zip",
+      "gender": "women",
+      "styleCode": "63245901",
+      "sourceUrl": "https://www.pumagolf.com/products/womens-ap-sweater-collared-golf-quarter-zip",
+      "matchedProductId": "admin-puma-women-s-ap-sweater-collared-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Women's Boulder 1/2 Snap Pullover Golf Sweater",
+      "gender": "women",
+      "styleCode": "63303606",
+      "sourceUrl": "https://www.pumagolf.com/products/womens-boulder-half-snap-pullover-golf-sweater",
+      "matchedProductId": "admin-puma-women-s-boulder-1-2-snap-pullover-golf-sweater"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Women's Pure 2.0 Golf 1/4 Zip",
+      "gender": "women",
+      "styleCode": "62944911",
+      "sourceUrl": "https://www.pumagolf.com/products/womens-pure-2-golf-quarter-zip",
+      "matchedProductId": "admin-puma-women-s-pure-2-0-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Women's UV Birdseye 1/4 Zip Golf Jacket",
+      "gender": "women",
+      "styleCode": "63496801",
+      "sourceUrl": "https://www.pumagolf.com/products/womens-uv-birdseye-quarter-zip-golf-jacket",
+      "matchedProductId": "admin-puma-women-s-uv-birdseye-1-4-zip-golf-jacket"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Women's UV Club Print Golf 1/4 Zip",
+      "gender": "women",
+      "styleCode": "63774101",
+      "sourceUrl": "https://www.pumagolf.com/products/womens-uv-club-print-golf-quarter-zip",
+      "matchedProductId": "admin-puma-women-s-uv-club-print-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Women's UV Golf 1/4 Zip",
+      "gender": "women",
+      "styleCode": "PM-W-UVQZ",
+      "sourceUrl": "https://www.pumagolf.com/collections/womens-1-4-zips",
+      "matchedProductId": "puma-womens-uv-club-qz"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Women's Volition UV Golf 1/4 Zip",
+      "gender": "women",
+      "styleCode": "63567902",
+      "sourceUrl": "https://www.pumagolf.com/products/womens-volition-uv-golf-quarter-zip",
+      "matchedProductId": "admin-puma-women-s-volition-uv-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "Women's YouV Brrr Solid Golf 1/4 Zip",
+      "gender": "women",
+      "styleCode": "62952118",
+      "sourceUrl": "https://www.pumagolf.com/products/womens-youv-brrr-solid-golf-quarter-zip",
+      "matchedProductId": "admin-puma-women-s-youv-brrr-solid-golf-1-4-zip"
+    },
+    {
+      "brandName": "PUMA",
+      "name": "YouV Brrr Golf 1/4 Zip",
+      "gender": "men",
+      "styleCode": "62886201",
+      "sourceUrl": "https://www.pumagolf.com/products/youv-brrr-golf-quarter-zip",
+      "matchedProductId": "admin-puma-youv-brrr-golf-1-4-zip"
+    },
+    {
+      "brandName": "Peter Millar",
+      "name": "Perth Melange Performance Quarter-Zip",
+      "gender": "men",
+      "styleCode": null,
+      "sourceUrl": "https://www.petermillar.com/p/perth-melange-performance-quarter-zip/194624329354.html",
+      "matchedProductId": "admin-peter-millar-perth-melange-performance-quarter-zip"
+    },
+    {
+      "brandName": "Peter Millar",
+      "name": "Perth Performance Quarter-Zip",
+      "gender": "men",
+      "styleCode": "ME0EK40",
+      "sourceUrl": "https://www.petermillar.com/p/perth-performance-quarter-zip/me0ek40.html",
+      "matchedProductId": "pm-perth-me0ek40"
+    },
+    {
+      "brandName": "Peter Millar",
+      "name": "Perth Sugar Stripe Performance Quarter-Zip",
+      "gender": "men",
+      "styleCode": "ME0EK40E",
+      "sourceUrl": "https://www.petermillar.com/p/perth-sugar-stripe-performance-quarter-zip/me0ek40e.html",
+      "matchedProductId": "admin-peter-millar-perth-sugar-stripe-performance-quarter-zip"
+    },
+    {
+      "brandName": "Peter Millar",
+      "name": "Perth Youth Performance Quarter-Zip",
+      "gender": "junior",
+      "styleCode": "YE0EK40",
+      "sourceUrl": "https://www.petermillar.com/p/perth-youth-performance-quarter-zip/190678627606.html",
+      "matchedProductId": "admin-peter-millar-perth-youth-performance-quarter-zip"
+    },
+    {
+      "brandName": "Peter Millar",
+      "name": "Stealth Performance Quarter-Zip (Crown Crafted)",
+      "gender": "men",
+      "styleCode": "ME0XK60",
+      "sourceUrl": "https://www.petermillar.com/p/stealth-performance-quarter-zip/me0xk60.html",
+      "matchedProductId": "pm-stealth-me0xk60"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Air Tram Quarter Zip",
+      "gender": "men",
+      "styleCode": "A40029_I0089",
+      "sourceUrl": "https://travismathew.com/products/air-tram-quarter-zip",
+      "matchedProductId": "admin-travismathew-air-tram-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Cloud Fleece Clubside Half Zip",
+      "gender": "women",
+      "styleCode": "A45729_2HBS_2",
+      "sourceUrl": "https://travismathew.com/products/cloud-fleece-clubside-half-zip",
+      "matchedProductId": "admin-travismathew-cloud-fleece-clubside-half-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Cloud Fleece Half Zip 2.0",
+      "gender": "women",
+      "styleCode": "A46600_0BLK_2",
+      "sourceUrl": "https://travismathew.com/products/cloud-fleece-half-zip-2-0",
+      "matchedProductId": "admin-travismathew-cloud-fleece-half-zip-2-0"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Cloud Fleece Tasmin Half Zip 2.0",
+      "gender": "women",
+      "styleCode": "A47500_1WHT_2",
+      "sourceUrl": "https://travismathew.com/products/cloud-fleece-tasmin-half-zip-2-0",
+      "matchedProductId": "admin-travismathew-cloud-fleece-tasmin-half-zip-2-0"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Cloud Quarter Zip 2.0",
+      "gender": "men",
+      "styleCode": "1MS309_0BLK",
+      "sourceUrl": "https://travismathew.com/products/cloud-quarter-zip-2-0",
+      "matchedProductId": "tm-cloud-2-1ms309"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Cloud Sweater Half Zip",
+      "gender": "women",
+      "styleCode": "A48072_0HLG_2",
+      "sourceUrl": "https://travismathew.com/products/cloud-sweater-half-zip",
+      "matchedProductId": "admin-travismathew-cloud-sweater-half-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Cloud Sweater Quarter Zip",
+      "gender": "men",
+      "styleCode": "A42356_0HB",
+      "sourceUrl": "https://travismathew.com/products/cloud-sweater-quarter-zip",
+      "matchedProductId": "admin-travismathew-cloud-sweater-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "First Class Seat Quarter Zip",
+      "gender": "men",
+      "styleCode": "A44907_C0504",
+      "sourceUrl": "https://travismathew.com/products/first-class-seat-quarter-zip",
+      "matchedProductId": "admin-travismathew-first-class-seat-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Full Round Quarter Zip",
+      "gender": "men",
+      "styleCode": "A47469_9HGR",
+      "sourceUrl": "https://travismathew.com/products/full-round-quarter-zip",
+      "matchedProductId": "admin-travismathew-full-round-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Heater Pro Quarter Zip",
+      "gender": "men",
+      "styleCode": "A42352_0BLK",
+      "sourceUrl": "https://travismathew.com/products/heater-pro-quarter-zip",
+      "matchedProductId": "admin-travismathew-heater-pro-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Jeep Tour Quarter Zip",
+      "gender": "men",
+      "styleCode": "A42334_3DO",
+      "sourceUrl": "https://travismathew.com/products/jeep-tour-quarter-zip",
+      "matchedProductId": "admin-travismathew-jeep-tour-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Nautical Adventure Quarter Zip",
+      "gender": "men",
+      "styleCode": "A44905_0BLK",
+      "sourceUrl": "https://travismathew.com/products/nautical-adventure-quarter-zip",
+      "matchedProductId": "admin-travismathew-nautical-adventure-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "On Course 2.0 Quarter Zip",
+      "gender": "men",
+      "styleCode": "A46150_0BLK",
+      "sourceUrl": "https://travismathew.com/products/on-course-2-0-quarter-zip",
+      "matchedProductId": "admin-travismathew-on-course-2-0-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "On The Map Quarter Zip",
+      "gender": "men",
+      "styleCode": "A40033_C0443",
+      "sourceUrl": "https://travismathew.com/products/on-the-map-quarter-zip",
+      "matchedProductId": "admin-travismathew-on-the-map-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Performance Waffle Quarter Zip",
+      "gender": "men",
+      "styleCode": "A40306_0BLK",
+      "sourceUrl": "https://travismathew.com/products/performance-waffle-quarter-zip",
+      "matchedProductId": "admin-travismathew-performance-waffle-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Skyloft Light Zip",
+      "gender": "men",
+      "styleCode": "A46599",
+      "sourceUrl": "https://travismathew.com/products/skyloft-light-zip-polo",
+      "matchedProductId": "admin-travismathew-skyloft-light-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "The Heater Quarter Zip",
+      "gender": "men",
+      "styleCode": "1MAA591_0BLK",
+      "sourceUrl": "https://travismathew.com/products/the-heater-quarter-zip",
+      "matchedProductId": "admin-travismathew-the-heater-quarter-zip"
+    },
+    {
+      "brandName": "TravisMathew",
+      "name": "Wanderlust Quarter Zip",
+      "gender": "men",
+      "styleCode": "1MAA041_0BLK",
+      "sourceUrl": "https://travismathew.com/products/wanderlust-quarter-zip",
+      "matchedProductId": "admin-travismathew-wanderlust-quarter-zip"
+    },
+    {
+      "brandName": "Under Armour",
+      "name": "UA Drive Midlayer Men's 1/4 Zip",
+      "gender": "men",
+      "styleCode": "6013943",
+      "sourceUrl": "https://www.underarmour.com/en-us/p/ua_drive_midlayer_mens_1-4_zip/6013943.html",
+      "matchedProductId": "ua-drive-midlayer-6013943"
+    },
+    {
+      "brandName": "Under Armour",
+      "name": "UA Drive Midlayer Women's 1/4 Zip",
+      "gender": "women",
+      "styleCode": "6013990",
+      "sourceUrl": "https://www.underarmour.com/en-us/p/ua_drive_midlayer_womens_1-4_zip/6013990.html",
+      "matchedProductId": "ua-drive-midlayer-womens-6013990"
+    },
+    {
+      "brandName": "Under Armour",
+      "name": "UA Matchplay Men's 1/4 Zip",
+      "gender": "men",
+      "styleCode": "6010892",
+      "sourceUrl": "https://www.underarmour.com/en-us/p/ua_matchplay_mens_1-4_zip/6010892.html",
+      "matchedProductId": "admin-under-armour-ua-matchplay-men-s-1-4-zip"
+    },
+    {
+      "brandName": "Under Armour",
+      "name": "UA Playoff Women's 1/4 Zip",
+      "gender": "women",
+      "styleCode": "1383614",
+      "sourceUrl": "https://www.underarmour.com/en-us/p/shirts_and_tops/ua_playoff_womens_1-4_zip/1383614.html",
+      "matchedProductId": "admin-under-armour-ua-playoff-women-s-1-4-zip"
+    },
+    {
+      "brandName": "Under Armour",
+      "name": "UA SweaterFleece Men's 1/4 Zip",
+      "gender": "men",
+      "styleCode": "6003722",
+      "sourceUrl": "https://www.underarmour.com/en-us/p/ua_sweaterfleece_mens_1-4_zip/6003722.html",
+      "matchedProductId": "ua-sweaterfleece-6003722"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Hagler Textured Performance Quarter Zip",
+      "gender": "men",
+      "styleCode": "748606032451",
+      "sourceUrl": "https://www.zerorestriction.com/products/hagler-textured-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-hagler-textured-performance-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Hearns Soft Touch Performance Quarter Snap",
+      "gender": "men",
+      "styleCode": "748606032130",
+      "sourceUrl": "https://www.zerorestriction.com/products/hearns-soft-touch-performance-quarter-snap",
+      "matchedProductId": "admin-zero-restriction-hearns-soft-touch-performance-quarter-snap"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Hex Textured Performance Quarter Zip",
+      "gender": "men",
+      "styleCode": "748606020038",
+      "sourceUrl": "https://www.zerorestriction.com/products/hex-textured-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-hex-textured-performance-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Lea Performance Quarter Zip",
+      "gender": "women",
+      "styleCode": "748606020533",
+      "sourceUrl": "https://www.zerorestriction.com/products/lea-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-lea-performance-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Mel Performance Quarter Zip",
+      "gender": "women",
+      "styleCode": "748606043051",
+      "sourceUrl": "https://www.zerorestriction.com/products/mel-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-mel-performance-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Power Torque Half Sleeve Waterproof Quarter Zip",
+      "gender": "men",
+      "styleCode": "748606023206",
+      "sourceUrl": "https://www.zerorestriction.com/products/power-torque-half-sleeve-waterproof-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-power-torque-half-sleeve-waterproof-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Regan Mock Neck Quarter Zip",
+      "gender": "women",
+      "styleCode": "748606041484",
+      "sourceUrl": "https://www.zerorestriction.com/products/regan-mock-neck-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-regan-mock-neck-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Renae Cooling Performance Quarter Zip",
+      "gender": "women",
+      "styleCode": "748606040944",
+      "sourceUrl": "https://www.zerorestriction.com/products/renae-cooling-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-renae-cooling-performance-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Riley Funnel Neck Quarter Zip",
+      "gender": "women",
+      "styleCode": "748606031522",
+      "sourceUrl": "https://www.zerorestriction.com/products/riley-funnel-neck-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-riley-funnel-neck-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Shae Performance Quarter Zip",
+      "gender": "women",
+      "styleCode": "748606033182",
+      "sourceUrl": "https://www.zerorestriction.com/products/shae-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-shae-performance-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Sofia Z500 Performance Quarter Zip",
+      "gender": "women",
+      "styleCode": "748606040586",
+      "sourceUrl": "https://www.zerorestriction.com/products/sofia-z500-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-sofia-z500-performance-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "TKO Soft Touch Performance Quarter Zip",
+      "gender": "men",
+      "styleCode": "748606043426",
+      "sourceUrl": "https://www.zerorestriction.com/products/tko-soft-touch-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-tko-soft-touch-performance-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Z425 Lightweight Performance Quarter-Zip",
+      "gender": "men",
+      "styleCode": "L1016",
+      "sourceUrl": "https://zerorestriction.com/products/z425-lightweight-quarter-zip",
+      "matchedProductId": "zr-z425-lightweight"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Z425 Lightweight Quarter Zip",
+      "gender": "women",
+      "styleCode": "748606040340",
+      "sourceUrl": "https://www.zerorestriction.com/products/z425-lightweight-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-womens-z425-lightweight-quarter-zip"
+    },
+    {
+      "brandName": "Zero Restriction",
+      "name": "Z500 Performance Quarter Zip",
+      "gender": "men",
+      "styleCode": "748606045192",
+      "sourceUrl": "https://www.zerorestriction.com/products/z500-performance-quarter-zip",
+      "matchedProductId": "admin-zero-restriction-z500-performance-quarter-zip"
+    },
+    {
+      "brandName": "adidas",
+      "name": "Lightweight UPF Men's Golf Quarter-Zip",
+      "gender": "men",
+      "styleCode": "AD-LW-QZ",
+      "sourceUrl": "https://www.adidas.com/us/men-golf-quarter_zip",
+      "matchedProductId": "adidas-lightweight-upf"
+    },
+    {
+      "brandName": "adidas",
+      "name": "Ultimate365 Classic Quarter-Zip",
+      "gender": "men",
+      "styleCode": "JL5321",
+      "sourceUrl": "https://www.adidas.com/us/ultimate365-classic-quarter-zip/JL5321.html",
+      "matchedProductId": "adidas-u365-classic-jl5321"
+    },
+    {
+      "brandName": "adidas",
+      "name": "Ultimate365 DWR Textured Quarter-Zip Pullover",
+      "gender": "men",
+      "styleCode": "IW1397",
+      "sourceUrl": "https://www.adidas.com/us/ultimate365-dwr-textured-quarter-zip-pullover/IW1397.html",
+      "matchedProductId": "admin-adidas-ultimate365-dwr-textured-quarter-zip-pullover"
+    },
+    {
+      "brandName": "adidas",
+      "name": "Ultimate365 Durable Water-Repellent Quarter-Zip",
+      "gender": "men",
+      "styleCode": "KG4870",
+      "sourceUrl": "https://www.adidas.com/us/ultimate365-durable-water-repellant-quarter-zip-sweatshirt/KG4870.html",
+      "matchedProductId": "adidas-u365-dwr-kg4870"
+    },
+    {
+      "brandName": "adidas",
+      "name": "Ultimate365 Spacer Quarter-Zip Pullover",
+      "gender": "men",
+      "styleCode": "LH6166",
+      "sourceUrl": "https://www.adidas.com/us/ultimate365-spacer-quarter-zip-pullover/LH6166.html",
+      "matchedProductId": "admin-adidas-ultimate365-spacer-quarter-zip-pullover"
+    },
+    {
+      "brandName": "adidas",
+      "name": "Ultimate365 Textured Quarter-Zip Top",
+      "gender": "women",
+      "styleCode": "IU4698",
+      "sourceUrl": "https://www.adidas.com/us/ultimate365-textured-quarter-zip-top/IU4698.html",
+      "matchedProductId": "admin-adidas-ultimate365-textured-quarter-zip-top"
+    },
+    {
+      "brandName": "adidas",
+      "name": "Women's Ultimate365 Textured 1/4-Zip Pullover",
+      "gender": "women",
+      "styleCode": "A1002",
+      "sourceUrl": "https://www.adidas.com/us/golf-quarter_zip",
+      "matchedProductId": "adidas-womens-u365-a1002"
+    }
+  ],
+  "quarantinedProducts": [
+    {
+      "id": "admin-callaway-callaway-legacy-collection-mens-color-block-golf-cardigan-sweater",
+      "brandName": "Callaway",
+      "name": "Callaway Legacy Collection™ Mens Color Block Golf Cardigan Sweater",
+      "slug": "callaway-callaway-legacy-collection-mens-color-block-golf-cardigan-sweater"
+    },
+    {
+      "id": "admin-callaway-callaway-legacy-collection-mens-logo-crew-neck-golf-sweater",
+      "brandName": "Callaway",
+      "name": "Callaway Legacy Collection™ Mens Logo Crew Neck Golf Sweater",
+      "slug": "callaway-callaway-legacy-collection-mens-logo-crew-neck-golf-sweater"
+    },
+    {
+      "id": "admin-callaway-callaway-legacy-collection-mens-triple-track-crew-neck-golf-sweater",
+      "brandName": "Callaway",
+      "name": "Callaway Legacy Collection™ Mens Triple Track Crew Neck Golf Sweater",
+      "slug": "callaway-callaway-legacy-collection-mens-triple-track-crew-neck-golf-sweater"
+    },
+    {
+      "id": "admin-callaway-mens-weather-series-half-zip-golf-jacket",
+      "brandName": "Callaway",
+      "name": "Mens Weather Series Half Zip Golf Jacket",
+      "slug": "callaway-mens-weather-series-half-zip-golf-jacket"
+    },
+    {
+      "id": "admin-galvin-green-carl",
+      "brandName": "Galvin Green",
+      "name": "Carl",
+      "slug": "galvin-green-carl"
+    },
+    {
+      "id": "admin-macade-course-longsleeve-shirt",
+      "brandName": "Macade",
+      "name": "Course Longsleeve Shirt",
+      "slug": "macade-course-longsleeve-shirt"
+    },
+    {
+      "id": "admin-puma-women-s-boulder-lc-crew-golf-sweater",
+      "brandName": "PUMA",
+      "name": "Women's Boulder LC Crew Golf Sweater",
+      "slug": "puma-women-s-boulder-lc-crew-golf-sweater"
+    },
+    {
+      "id": "admin-puma-women-s-boulder-v-neck-golf-sweater",
+      "brandName": "PUMA",
+      "name": "Women's Boulder V-Neck Golf Sweater",
+      "slug": "puma-women-s-boulder-v-neck-golf-sweater"
+    },
+    {
+      "id": "admin-puma-women-s-cloudspun-fleece-v-neck-golf-sweater",
+      "brandName": "PUMA",
+      "name": "Women's CLOUDSPUN Fleece V-Neck Golf Sweater",
+      "slug": "puma-women-s-cloudspun-fleece-v-neck-golf-sweater"
+    },
+    {
+      "id": "admin-zero-restriction-jolie-quarter-zip-performance-sweatshirt",
+      "brandName": "Zero Restriction",
+      "name": "Jolie Quarter Zip Performance Sweatshirt",
+      "slug": "zero-restriction-jolie-quarter-zip-performance-sweatshirt"
+    }
+  ]
+}

@@ -16,7 +16,16 @@ export function datelineLabel(market: PublicMarket): string {
   return market === "US" ? "US Edition · Verified Manufacturer Specs" : "UK Edition · Verified Manufacturer Specs";
 }
 
-export function priceReferenceLabel(market: PublicMarket, verified: boolean): string {
-  if (!verified) return market === "US" ? "US price unverified" : "UK price unverified";
+export function priceReferenceLabel(
+  market: PublicMarket,
+  verified: boolean,
+  kind?: "amazon" | "msrp" | "rrp" | "unverified" | null,
+): string {
+  if (!verified || kind === "unverified") {
+    return market === "US" ? "US price unverified" : "UK price unverified";
+  }
+  if (kind === "amazon") {
+    return market === "US" ? "Verified US Amazon price" : "Verified UK Amazon price";
+  }
   return market === "US" ? "Ref. US MSRP" : "Ref. UK RRP";
 }

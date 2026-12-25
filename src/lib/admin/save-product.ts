@@ -24,7 +24,22 @@ function refreshPublicPages() {
     "/us",
     "/us/products",
   ];
-  for (const path of paths) revalidatePath(path);
+  for (const path of paths) {
+    try {
+      revalidatePath(path);
+    } catch {
+      // Scripted unpublished imports run outside a Next.js request.
+    }
+  }
+}
+
+function revalidateProductPaths(slug: string) {
+  try {
+    revalidatePath(`/products/${slug}`);
+    revalidatePath(`/us/products/${slug}`);
+  } catch {
+    // Scripted unpublished imports run outside a Next.js request.
+  }
 }
 
 export async function findDuplicate(input: {
@@ -210,8 +225,7 @@ export async function saveProduct(options: {
     : await prisma.product.create({ data: { id, ...data } });
 
   refreshPublicPages();
-  revalidatePath(`/products/${saved.slug}`);
-  revalidatePath(`/us/products/${saved.slug}`);
+  revalidateProductPaths(saved.slug);
   return { product: saved };
 }
 
@@ -229,7 +243,6 @@ export async function setProductStatus(id: string, status: PublicationStatus) {
   }
   const saved = await prisma.product.update({ where: { id }, data: { status } });
   refreshPublicPages();
-  revalidatePath(`/products/${saved.slug}`);
-  revalidatePath(`/us/products/${saved.slug}`);
+  revalidateProductPaths(saved.slug);
   return { product: saved };
 }

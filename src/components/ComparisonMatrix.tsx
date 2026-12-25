@@ -4,10 +4,11 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, Minus, SlidersHorizontal } from "lucide-react";
 import type { ProductRecord } from "@/data/products";
-import { formatProductPrice } from "@/lib/price";
+import { formatProductPrice, formatProductPriceReference } from "@/lib/price";
 import { marketPath } from "@/lib/market/paths";
 import type { PublicMarket } from "@/lib/market/types";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
+import { SITE_CONFIG } from "@/config/site";
 import { ProductGarmentPlate } from "./ProductGarmentPlate";
 import { AffiliateButton } from "./AffiliateButton";
 
@@ -35,7 +36,7 @@ export function ComparisonMatrix({
   products,
   market = "UK",
   title = "Side-by-Side Comparison Matrix",
-  subtitle = "Compare verified manufacturer fabric ratios, fit blocks, warmth ratings, and reference MSRPs in seconds.",
+  subtitle = "Compare verified manufacturer fabric ratios, fit blocks, warmth ratings, and market prices in seconds.",
   enableFilters = false,
   placement = "comparison_matrix",
 }: ComparisonMatrixProps) {
@@ -74,7 +75,7 @@ export function ComparisonMatrix({
     { id: "women", label: "Women's" },
     { id: "lightweight", label: "Lightweight" },
     { id: "winter", label: "Cold Weather" },
-    { id: "budget", label: "Under $85" },
+    { id: "budget", label: market === "UK" ? "Budget" : "Under $85" },
     { id: "weather", label: "Water / Rain" },
   ];
 
@@ -108,8 +109,8 @@ export function ComparisonMatrix({
                 className="bg-white border border-stone-300 text-xs font-medium text-navy-900 px-3 py-2"
               >
                 <option value="editorial">Sort: Editorial Pick</option>
-                <option value="price-asc">MSRP: Low to High</option>
-                <option value="price-desc">MSRP: High to Low</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
                 <option value="warmth-desc">Warmth: Warmest First</option>
               </select>
             </div>
@@ -207,7 +208,7 @@ export function ComparisonMatrix({
                       {formatProductPrice(product)}
                     </div>
                     <div className="font-mono text-[10px] text-slate-600 uppercase mt-0.5">
-                      MSRP
+                      {formatProductPriceReference(product, market)}
                     </div>
                     <div className="mt-2 flex items-center gap-0.5" title={`Warmth ${product.warmthRating}/5`}>
                       {[1, 2, 3, 4, 5].map((level) => (
@@ -262,6 +263,7 @@ export function ComparisonMatrix({
 
                   <td className="py-4 px-4">
                     <div className="flex flex-col gap-1.5 items-end">
+                      {directUrl ? (
                       <AffiliateButton
                         href={directUrl}
                         label={directPartner.displayName}
@@ -274,6 +276,7 @@ export function ComparisonMatrix({
                         size="sm"
                         fullWidth
                       />
+                      ) : null}
                       <AffiliateButton
                         href={amazonUrl}
                         label="Amazon"
@@ -345,7 +348,7 @@ export function ComparisonMatrix({
                         {formatProductPrice(product)}
                       </div>
                       <div className="font-mono text-[10px] text-slate-600 uppercase">
-                        MSRP
+                        {formatProductPriceReference(product, market)}
                       </div>
                     </div>
                   </div>
@@ -389,6 +392,7 @@ export function ComparisonMatrix({
               </div>
 
               <div className="grid grid-cols-2 gap-2">
+                {directUrl ? (
                 <AffiliateButton
                   href={directUrl}
                   label={`Shop ${directPartner.displayName}`}
@@ -401,6 +405,7 @@ export function ComparisonMatrix({
                   size="sm"
                   fullWidth
                 />
+                ) : null}
                 <AffiliateButton
                   href={amazonUrl}
                   label="Check Amazon"
@@ -434,7 +439,7 @@ export function ComparisonMatrix({
 
       <div className="px-5 py-3 bg-paper-50 border-t border-stone-200 text-[11px] text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
         <span>
-          Displayed MSRPs verified against official manufacturer sites on 2026-12-22.
+          Catalogue research last updated {SITE_CONFIG.lastCatalogVerification}. Check merchant links for live pricing.
         </span>
         <span>Click any merchant link to verify live pricing and size inventory.</span>
       </div>

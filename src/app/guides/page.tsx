@@ -4,22 +4,33 @@ import { ArrowRight, Clock } from "lucide-react";
 import { getAllGuides } from "@/lib/guides";
 import { SITE_CONFIG } from "@/config/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { getRequestMarket } from "@/lib/market/server";
+import { marketPath } from "@/lib/market/paths";
+import { hreflangAlternates, marketCanonical } from "@/lib/market/seo";
+import { localizeMarketCopy } from "@/lib/market/editorial";
 
-export const metadata: Metadata = {
-  title: "Golf Quarter-Zip Buying Guides, Brand Comparisons & Fit Advice",
-  description:
-    "Read specialist golf layering guides: Peter Millar vs. FootJoy, Nike vs. adidas, waterproof vs. DWR fabrics, cold-weather layering systems, fit advice, and garment care.",
-  alternates: { canonical: "/guides/" },
-  openGraph: {
-    title: "Specialist Golf Quarter-Zip Buying Guides | GolfQuarterZip.com",
+export async function generateMetadata(): Promise<Metadata> {
+  const market = await getRequestMarket();
+  return {
+    title: "Golf Quarter-Zip Buying Guides, Brand Comparisons & Fit Advice",
     description:
-      "In-depth editorial guides covering head-to-head brand comparisons, fabric science, fit & tall sizing, club etiquette, and garment care.",
-    url: "/guides/",
-    images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
-  },
-};
+      "Read specialist golf layering guides: Peter Millar vs. FootJoy, Nike vs. adidas, waterproof vs. DWR fabrics, cold-weather layering systems, fit advice, and garment care.",
+    alternates: {
+      canonical: marketCanonical("/guides/", market),
+      languages: hreflangAlternates("/guides/"),
+    },
+    openGraph: {
+      title: "Specialist Golf Quarter-Zip Buying Guides | GolfQuarterZip.com",
+      description:
+        "In-depth editorial guides covering head-to-head brand comparisons, fabric science, fit & tall sizing, club etiquette, and garment care.",
+      url: marketPath("/guides/", market),
+      images: [{ url: "/images/social/og-default.jpg", width: 1200, height: 630 }],
+    },
+  };
+}
 
-export default function GuidesIndexPage() {
+export default async function GuidesIndexPage() {
+  const market = await getRequestMarket();
   const guides = getAllGuides();
   const categories = Array.from(new Set(guides.map((g) => g.category)));
 
@@ -29,8 +40,8 @@ export default function GuidesIndexPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <Breadcrumbs
             items={[
-              { name: "Home", href: "/" },
-              { name: "Editorial Guides", href: "/guides/" },
+              { name: "Home", href: marketPath("/", market) },
+              { name: "Editorial Guides", href: marketPath("/guides/", market) },
             ]}
           />
           <div className="max-w-3xl space-y-4">
@@ -59,10 +70,13 @@ export default function GuidesIndexPage() {
             {SITE_CONFIG.categoryNav.map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={marketPath(item.href, market)}
                 className="px-3.5 py-2 bg-white border border-stone-200 text-xs sm:text-sm font-medium text-navy-900 hover:border-fairway-700 hover:text-fairway-700 transition-colors"
               >
-                {item.label} →
+                {market === "UK"
+                  ? item.label.replace("Under $80 (Budget)", "Budget").replace("Premium ($125+)", "Premium")
+                  : item.label}{" "}
+                →
               </Link>
             ))}
           </div>
@@ -90,7 +104,7 @@ export default function GuidesIndexPage() {
                   >
                     <div>
                       <Link
-                        href={`/guides/${guide.slug}/`}
+                        href={marketPath(`/guides/${guide.slug}/`, market)}
                         className="block relative aspect-[3/2] bg-paper-100 overflow-hidden border-b border-stone-200"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,12 +124,12 @@ export default function GuidesIndexPage() {
                           </span>
                         </div>
                         <h3 className="font-serif text-xl font-medium text-navy-950 group-hover:text-fairway-700 leading-snug">
-                          <Link href={`/guides/${guide.slug}/`}>
-                            {guide.title}
+                          <Link href={marketPath(`/guides/${guide.slug}/`, market)}>
+                            {localizeMarketCopy(guide.title, market)}
                           </Link>
                         </h3>
                         <p className="text-sm text-charcoal-800/85 line-clamp-3 leading-relaxed">
-                          {guide.excerpt}
+                          {localizeMarketCopy(guide.excerpt, market)}
                         </p>
                       </div>
                     </div>
@@ -125,7 +139,7 @@ export default function GuidesIndexPage() {
                         Updated {guide.updatedAt}
                       </span>
                       <Link
-                        href={`/guides/${guide.slug}/`}
+                        href={marketPath(`/guides/${guide.slug}/`, market)}
                         className="inline-flex items-center gap-1 font-semibold text-navy-900 group-hover:text-fairway-700"
                       >
                         Read Article
@@ -155,14 +169,14 @@ export default function GuidesIndexPage() {
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
-                href="/guides/three-layer-golf-layering-system-by-temperature/"
+                href={marketPath("/guides/three-layer-golf-layering-system-by-temperature/", market)}
                 className="px-5 py-2.5 bg-fairway-700 hover:bg-fairway-800 text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-1.5"
               >
                 Open Temperature Layering Guide
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               <Link
-                href="/golf-quarter-zips-for-winter/"
+                href={marketPath("/golf-quarter-zips-for-winter/", market)}
                 className="px-5 py-2.5 border border-white/25 hover:border-white text-white text-xs sm:text-sm font-medium transition-colors"
               >
                 Winter Quarter-Zips

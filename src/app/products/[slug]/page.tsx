@@ -223,6 +223,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
 
                 <div className="space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {directUrl ? (
                     <AffiliateButton
                       href={directUrl}
                       label={directPartner.ctaLabel}
@@ -234,6 +235,7 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                       variant="primary"
                       fullWidth
                     />
+                    ) : null}
                     <AffiliateButton
                       href={amazonUrl}
                       label="Check Price on Amazon"
@@ -263,15 +265,19 @@ export default async function ProductProfilePage({ params }: ProductPageProps) {
                 </div>
 
                 <p className="text-[11px] text-slate-600 leading-relaxed">
-                  {product.marketPrice?.referenceOnly
-                    ? "Displayed figure is manufacturer MSRP from our catalogue research—not a verified live US retail or Amazon price."
-                    : product.marketPrice?.verified
-                      ? market === "UK"
-                        ? "Displayed price is a verified UK reference RRP from our catalogue research—not a live Amazon or promotional price."
-                        : "Displayed price is a verified US manufacturer MSRP—not a live Amazon or promotional price."
-                      : market === "UK"
-                        ? "We have not yet verified a UK reference price for this model. Use retailer links for current GBP pricing."
-                        : "We have not verified a live US retail price for this model. Use retailer links for current USD pricing."}{" "}
+                  {product.marketPrice?.kind === "amazon"
+                    ? market === "UK"
+                      ? "Displayed price is a verified UK Amazon selling price from our catalogue research. It is not a manufacturer RRP, and it can change."
+                      : "Displayed price is a verified US Amazon selling price from our catalogue research. It is not a manufacturer MSRP, and it can change."
+                    : product.marketPrice?.referenceOnly || product.marketPrice?.kind === "msrp"
+                      ? "Displayed figure is manufacturer MSRP from our catalogue research—not a verified live US retail or Amazon price."
+                      : product.marketPrice?.verified
+                        ? market === "UK"
+                          ? "Displayed price is a verified UK reference figure from our catalogue research."
+                          : "Displayed price is a verified US reference figure from our catalogue research."
+                        : market === "UK"
+                          ? "We have not yet verified a UK reference price for this model. Use retailer links for current GBP pricing."
+                          : "We have not verified a live US retail price for this model. Use retailer links for current USD pricing."}{" "}
                   Click any merchant link to check real-time availability.
                 </p>
               </div>

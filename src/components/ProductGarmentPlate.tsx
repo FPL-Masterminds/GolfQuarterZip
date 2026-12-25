@@ -29,27 +29,26 @@ export function ProductGarmentPlate({
   const [selectedIndex, setSelectedIndex] = useState(() =>
     Math.max(0, product.colorways.findIndex((color) => color.name === initialColorway))
   );
+  const [photoFailed, setPhotoFailed] = useState(false);
   const activeColor = product.colorways[selectedIndex] || product.colorways[0];
+  const photoUrl = product.authorizedImageUrl?.trim();
 
-  if (product.authorizedImageUrl) {
+  if (photoUrl && !photoFailed) {
     return (
       <figure
-        className={`relative overflow-hidden bg-paper-100 border border-stone-200 ${
-          compact ? "aspect-square" : "aspect-[4/3]"
+        className={`relative overflow-hidden bg-[#f4f1ea] border border-stone-200 ${
+          compact ? "aspect-[4/5]" : "aspect-[4/5]"
         }`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={product.authorizedImageUrl}
+          src={photoUrl}
           alt={`${product.brandName} ${product.name}`}
           loading="lazy"
-          className="w-full h-full object-cover object-center"
+          decoding="async"
+          className="h-full w-full object-contain object-center p-3 sm:p-4"
+          onError={() => setPhotoFailed(true)}
         />
-        {showImageCaption ? (
-          <figcaption className="absolute bottom-0 left-0 right-0 bg-navy-950/75 px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-white">
-            Product photograph
-          </figcaption>
-        ) : null}
       </figure>
     );
   }

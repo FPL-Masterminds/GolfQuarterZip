@@ -45,7 +45,9 @@ export function Footer() {
                     href={marketPath(item.href, market)}
                     className="hover:text-white transition-colors"
                   >
-                    {item.label}
+                    {market === "UK"
+                      ? item.label.replace("Under $80 (Budget)", "Budget").replace("Premium ($125+)", "Premium")
+                      : item.label}
                   </Link>
                 </li>
               ))}
@@ -86,23 +88,23 @@ export function Footer() {
             </h2>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link href="/guides/" className="hover:text-white transition-colors">
+                <Link href={marketPath("/guides/", market)} className="hover:text-white transition-colors">
                   Editorial Guides
                 </Link>
               </li>
               <li>
-                <Link href="/about/" className="hover:text-white transition-colors">
+                <Link href={marketPath("/about/", market)} className="hover:text-white transition-colors">
                   About &amp; Methodology
                 </Link>
               </li>
               <li>
-                <Link href="/contact/" className="hover:text-white transition-colors">
+                <Link href={marketPath("/contact/", market)} className="hover:text-white transition-colors">
                   Contact
                 </Link>
               </li>
               <li>
                 <Link
-                  href="/affiliate-disclosure/"
+                  href={marketPath("/affiliate-disclosure/", market)}
                   className="hover:text-white transition-colors"
                 >
                   Affiliate Disclosure
@@ -128,10 +130,10 @@ export function Footer() {
             {SITE_CONFIG.amazonDisclosureStatement}{" "}
             <span className="font-normal text-paper-100/65">
               We also participate in direct golf apparel and retail affiliate networks
-              (including CJ Affiliate, Impact, Awin, Partnerize, and Avelon). Product
-              prices listed represent verified Manufacturer Suggested Retail Prices
-              (MSRP) as of {SITE_CONFIG.lastCatalogVerification} and are subject to
-              change at merchants.
+              (including CJ Affiliate, Impact, Awin, Partnerize, and Avelon). Catalogue
+              research was last updated on {SITE_CONFIG.lastCatalogVerification}. Displayed
+              figures may be manufacturer reference prices or verified marketplace prices
+              where noted, and they can change at merchants.
             </span>
           </p>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 text-[11px] text-paper-100/45">
@@ -139,7 +141,7 @@ export function Footer() {
               &copy; {year} GolfQuarterZip.com. Independent Editorial Publication. All
               trademarks belong to their respective owners.
             </span>
-            <span>Specs verified {SITE_CONFIG.lastCatalogVerification}</span>
+            <span>Catalogue research {SITE_CONFIG.lastCatalogVerification}</span>
           </div>
         </div>
       </div>

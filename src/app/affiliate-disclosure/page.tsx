@@ -92,11 +92,11 @@ export default function AffiliateDisclosurePage() {
           <h2>Pricing, Availability &amp; Product Image Compliance</h2>
           <ul>
             <li>
-              <strong>Verified Reference MSRP Only:</strong> Prices displayed on
-              GolfQuarterZip.com reflect official Manufacturer Suggested Retail
-              Prices (MSRP) verified directly on brand websites on{" "}
-              {SITE_CONFIG.lastCatalogVerification}. We do not scrape Amazon
-              product pages or display static figures implying live Amazon pricing.
+              <strong>Reference prices and verified marketplace prices:</strong> Catalogue
+              research was last updated on {SITE_CONFIG.lastCatalogVerification}.
+              Many figures remain manufacturer reference MSRP or RRP. Where a
+              marketplace selling price has been verified, the product page labels
+              it as a verified Amazon price. We do not scrape Amazon product pages.
               Always click through to the merchant to confirm live pricing,
               seasonal discounts, and exact size stock.
             </li>

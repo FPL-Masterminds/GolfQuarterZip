@@ -1,3 +1,1 @@
-export { default, metadata } from "../../guides/page";
-
-
+export { default, generateMetadata } from "../../guides/page";

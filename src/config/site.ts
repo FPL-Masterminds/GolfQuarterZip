@@ -51,7 +51,7 @@ export const SITE_CONFIG = {
   language: "en-US",
   email: "editorial@golfquarterzip.com",
   gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "",
-  lastCatalogVerification: "2026-12-22",
+  lastCatalogVerification: "2026-12-24",
   amazonDisclosureStatement:
     "As an Amazon Associate I earn from qualifying purchases.",
   shortCommercialDisclosure:

@@ -148,12 +148,12 @@ export default async function AboutPage() {
           </h2>
           <div className="space-y-3 text-sm sm:text-base text-charcoal-800/90 leading-relaxed">
             <p>
-              <strong>No scraped or fake live prices:</strong> Prices shown across
-              GolfQuarterZip.com represent verified Manufacturer Suggested Retail
-              Prices (MSRP) stamped with their verification date (currently{" "}
-              {SITE_CONFIG.lastCatalogVerification}). Because retailer promotions
-              and Amazon inventory shift hourly, we never imply that a displayed
-              MSRP is a live Amazon price.
+              <strong>No scraped or fake live prices:</strong> Catalogue research
+              was last updated on {SITE_CONFIG.lastCatalogVerification}. Some
+              figures are manufacturer reference MSRP or RRP. Where a marketplace
+              selling price has been verified, the product page labels it as a
+              verified Amazon price. We do not scrape Amazon, and we do not present
+              a manufacturer reference price as a live checkout price.
             </p>
             <p>
               <strong>No fabricated product photography:</strong> We never use

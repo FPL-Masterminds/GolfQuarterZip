@@ -47,10 +47,155 @@ model Product {
   lastVerifiedDate String?
   sourceNote       String?
   record           Json
+  styleCode        String?
+  gtin             String?
+  catalogueLevel   Int                @default(3)
+  verificationLevel String?
   createdAt        DateTime           @default(now())
   updatedAt        DateTime           @updatedAt
+  offers           RetailerOffer[]
+  imageRefs        ProductImageRef[]
 
   @@index([status])
   @@index([brandSlug])
   @@index([gender])
+  @@index([styleCode])
+  @@index([gtin])
+}
+
+model RetailerOffer {
+  id            String                 @id
+  productId     String?
+  candidateId   String?
+  retailer      String
+  market        String
+  productUrl    String?
+  affiliateUrl  String?
+  retailerSku   String?
+  asin          String?
+  priceAmount   Float?
+  currency      String?
+  availability  String?
+  sourceName    String?
+  sourceUrl     String?
+  lastSeenAt    DateTime?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  product       Product?               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  candidate     AcquisitionCandidate?  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([candidateId])
+  @@index([market])
+  @@index([retailer, retailerSku])
+}
+
+model ProductImageRef {
+  id             String                 @id
+  productId      String?
+  candidateId    String?
+  url            String
+  sourceName     String
+  licence        String
+  displayAllowed Boolean                @default(false)
+  createdAt      DateTime               @default(now())
+  product        Product?               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  candidate      AcquisitionCandidate?  @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([candidateId])
+}
+
+model FeedSource {
+  id                 String    @id
+  name               String
+  network            String
+  format             String
+  market             String
+  mapping            Json
+  credentialEnvKeys  String[]
+  downloadUrl        String?
+  enabled            Boolean   @default(true)
+  lastImportedAt     DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model AcquisitionCandidate {
+  id                      String            @id
+  status                  String            @default("review")
+  name                    String
+  brandName               String
+  brandSlug               String
+  styleCode               String?
+  sku                     String?
+  gtin                    String?
+  gender                  String?
+  category                String?
+  description             String?
+  colour                  String?
+  material                String?
+  confidenceScore         Int               @default(0)
+  verificationLevel       String            @default("unverified")
+  catalogueLevel          Int               @default(1)
+  duplicateKind           String?
+  duplicateOfProductId    String?
+  duplicateOfCandidateId  String?
+  matchedProductId        String?
+  ukAvailable             Boolean           @default(false)
+  usAvailable             Boolean           @default(false)
+  amazonAsinUk            String?
+  amazonAsinUs            String?
+  imageStatus             String            @default("none")
+  completeness            Int               @default(0)
+  sourceName              String
+  sourceUrl               String?
+  provenance              Json
+  payload                 Json
+  reviewNote              String?
+  createdAt               DateTime          @default(now())
+  updatedAt               DateTime          @updatedAt
+  offers                  RetailerOffer[]
+  imageRefs               ProductImageRef[]
+
+  @@index([status])
+  @@index([brandSlug])
+  @@index([styleCode])
+  @@index([gtin])
+  @@index([matchedProductId])
+}
+
+model AcquisitionJob {
+  id          String    @id
+  type        String
+  status      String    @default("queued")
+  sourceName  String?
+  progress    Int       @default(0)
+  total       Int       @default(0)
+  processed   Int       @default(0)
+  payload     Json
+  result      Json?
+  error       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  startedAt   DateTime?
+  finishedAt  DateTime?
+
+  @@index([status])
+}
+
+model AcquisitionImport {
+  id          String   @id
+  jobId       String?
+  sourceName  String
+  received    Int
+  valid       Int
+  duplicates  Int
+  rejected    Int
+  created     Int
+  updated     Int
+  errors      Json
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
 }

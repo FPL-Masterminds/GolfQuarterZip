@@ -9,6 +9,7 @@ import { marketPath } from "@/lib/market/paths";
 import { hreflangAlternates, marketCanonical } from "@/lib/market/seo";
 import { formatProductPrice } from "@/lib/price";
 import { getAllGuides } from "@/lib/guides";
+import { localizeMarketCopy } from "@/lib/market/editorial";
 import { DisclosureBanner } from "@/components/DisclosureBanner";
 import { ProductGarmentPlate } from "@/components/ProductGarmentPlate";
 import { ProductRows } from "@/components/home/ProductRows";
@@ -36,19 +37,25 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const FEATURED_SLUGS = [
+const FEATURED_PRIORITY = [
+  "under-armour-sweaterfleece-quarter-zip",
+  "under-armour-drive-midlayer-mens",
+  "nike-victory-womens-dri-fit-quarter-zip",
+  "callaway-lightweight-quarter-zip-pullover",
   "peter-millar-perth-performance-quarter-zip",
   "adidas-womens-ultimate365-textured-quarter-zip",
   "footjoy-thermoseries-textured-half-zip",
-  "callaway-lightweight-quarter-zip-pullover",
 ];
 
 /** Colour each featured drawing opens on, so the row is not four navy tops. */
 const FEATURED_COLORWAYS: Record<string, string> = {
+  "under-armour-sweaterfleece-quarter-zip": "Castlerock",
+  "under-armour-drive-midlayer-mens": "Ultimate Black / Castlerock",
+  "nike-victory-womens-dri-fit-quarter-zip": "Black / White",
+  "callaway-lightweight-quarter-zip-pullover": "Dark Forest",
   "peter-millar-perth-performance-quarter-zip": "Navy",
   "adidas-womens-ultimate365-textured-quarter-zip": "Wonder Alumina",
   "footjoy-thermoseries-textured-half-zip": "Grey",
-  "callaway-lightweight-quarter-zip-pullover": "Dark Forest",
 };
 
 const MENS_SLUGS = [
@@ -88,7 +95,17 @@ export default async function HomePage() {
   const market = await getRequestMarket();
   const [leadGuide, ...guides] = getAllGuides().slice(0, 5);
   const products = await getPublishedProducts(market);
-  const FEATURED = await getPublishedProductsBySlugs(FEATURED_SLUGS, market);
+  const photographed = products.filter((product) => Boolean(product.authorizedImageUrl));
+  const featuredPool = photographed.length >= 4 ? photographed : products;
+  const FEATURED = FEATURED_PRIORITY.map((slug) => featuredPool.find((product) => product.slug === slug))
+    .filter((product): product is NonNullable<typeof product> => Boolean(product))
+    .slice(0, 4);
+  if (FEATURED.length < 4) {
+    for (const product of featuredPool) {
+      if (FEATURED.length >= 4) break;
+      if (!FEATURED.some((item) => item.slug === product.slug)) FEATURED.push(product);
+    }
+  }
   const MENS = await getPublishedProductsBySlugs(MENS_SLUGS, market);
   const WOMENS = await getPublishedProductsBySlugs(WOMENS_SLUGS, market);
   const p = (path: string) => marketPath(path, market);
@@ -166,7 +183,7 @@ export default async function HomePage() {
               From slim, light layers to soft fleece for the clubhouse. Compare how each one fits,
               what it is made of and what it costs.
             </p>
-            <ProductRows products={MENS} />
+            <ProductRows products={MENS} market={market} />
             <div>
               <RouteLink href={p("/best-mens-golf-quarter-zips/")} label="Shop men's quarter zips" />
             </div>
@@ -184,7 +201,7 @@ export default async function HomePage() {
               From light tops for warm mornings to proper midlayers for cold ones. See the fit,
               fabric and price of each before you choose.
             </p>
-            <ProductRows products={WOMENS} />
+            <ProductRows products={WOMENS} market={market} />
             <div>
               <RouteLink href={p("/best-womens-golf-quarter-zips/")} label="Shop women's quarter zips" />
             </div>
@@ -224,7 +241,7 @@ export default async function HomePage() {
             </p>
             <RouteLink href={p("/golf-quarter-zips-for-winter/")} label="Shop winter layers" dark />
           </div>
-          <ProductRows products={WINTER} dark />
+          <ProductRows products={WINTER} market={market} dark />
         </div>
       </section>
 
@@ -244,7 +261,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
-            <Link href={`/guides/${leadGuide.slug}/`} className="group block">
+            <Link href={p(`/guides/${leadGuide.slug}/`)} className="group block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={leadGuide.featuredImage}
@@ -259,20 +276,20 @@ export default async function HomePage() {
                 {leadGuide.category}, {leadGuide.readingTimeMinutes} min read
               </span>
               <h3 className="mt-2 font-serif text-2xl leading-tight tracking-[-0.015em] text-navy-950 underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current sm:text-[1.9rem]">
-                {leadGuide.title}
+                {localizeMarketCopy(leadGuide.title, market)}
               </h3>
-              <p className={`${BODY} mt-3 max-w-[58ch]`}>{leadGuide.excerpt}</p>
+              <p className={`${BODY} mt-3 max-w-[58ch]`}>{localizeMarketCopy(leadGuide.excerpt, market)}</p>
             </Link>
 
             <ul className="self-start border-b border-stone-300">
               {guides.map((guide) => (
                 <li key={guide.slug} className="border-t border-stone-300">
-                  <Link href={`/guides/${guide.slug}/`} className="group block py-5">
+                  <Link href={p(`/guides/${guide.slug}/`)} className="group block py-5">
                     <span className="text-sm text-slate-600">
                       {guide.category}, {guide.readingTimeMinutes} min read
                     </span>
                     <h3 className="mt-1 font-serif text-xl leading-snug text-navy-950 underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-current">
-                      {guide.title}
+                      {localizeMarketCopy(guide.title, market)}
                     </h3>
                   </Link>
                 </li>
@@ -295,8 +312,8 @@ export default async function HomePage() {
               in public buyer reviews.
             </p>
             <p className={BODY}>
-              We do not claim to have worn every one, and we say so. Prices are list prices, last
-              checked on {SITE_CONFIG.lastCatalogVerification}.
+              We do not claim to have worn every one, and we say so. Catalogue research was last
+              updated on {SITE_CONFIG.lastCatalogVerification}.
             </p>
             <p className="flex flex-wrap gap-x-8 gap-y-3 pt-2 text-sm font-semibold">
               <Link href={p("/about/")} className="py-1 text-fairway-700 hover:text-navy-950">

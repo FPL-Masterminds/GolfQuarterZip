@@ -17,5 +17,5 @@ export function formatProductPriceReference(
   if (price?.referenceOnly) {
     return market === "US" ? "Ref. US MSRP (not live retail)" : "Ref. UK RRP (not live retail)";
   }
-  return priceReferenceLabel(market, Boolean(price?.verified));
+  return priceReferenceLabel(market, Boolean(price?.verified), price?.kind);
 }

@@ -140,6 +140,7 @@ export function ProductCard({
       {/* Bottom Commercial Actions */}
       <div className="p-5 pt-0 space-y-2">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {directUrl ? (
           <AffiliateButton
             href={directUrl}
             label={directPartner.ctaLabel}
@@ -152,6 +153,7 @@ export function ProductCard({
             size="sm"
             fullWidth
           />
+          ) : null}
           <AffiliateButton
             href={amazonUrl}
             label="Check on Amazon"
@@ -166,9 +168,9 @@ export function ProductCard({
           />
         </div>
         <div className="flex items-center justify-between pt-1 text-[11px] text-slate-600">
-          <span>MSRP verified {product.lastVerifiedDate}</span>
+          <span>Research updated {product.lastVerifiedDate}</span>
           <Link
-            href={`/products/${product.slug}/`}
+            href={marketPath(`/products/${product.slug}/`, market)}
             prefetch={false}
             className="inline-flex items-center gap-0.5 font-semibold text-navy-900 hover:text-fairway-700 transition-colors"
           >

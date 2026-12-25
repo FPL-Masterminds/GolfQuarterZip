@@ -42,7 +42,7 @@ export const COMMERCIAL_PAGES: Record<string, CommercialPageConfig> = {
     heroImage: "/images/editorial/hero-links-layering.webp",
     heroImageAlt:
       "Editorial dawn golf course view featuring a deep midnight navy quarter-zip layered over an ivory polo collar",
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-24",
     intro:
       "A great golf quarter-zip solves a narrow, unforgiving job: keep your core comfortable through shifting morning temperatures while staying completely out of your swing. We audited verified manufacturer specifications, fiber compositions, sizing blocks, and public buyer feedback across 23 leading US models to identify the strongest performers for every climate and budget.",
     quickVerdictBullets: [
@@ -158,7 +158,7 @@ export const COMMERCIAL_PAGES: Record<string, CommercialPageConfig> = {
     heroImage: "/images/editorial/fabric-macro-textiles.webp",
     heroImageAlt:
       "Close-up editorial study of three folded men's golf quarter-zip knit textures on travertine stone",
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-24",
     intro:
       "Men's golf quarter-zips span a massive spectrum—from $50 single-knit bag stuffers to $169 Swedish thermal layers and $145 private-club staples. The difference rarely comes down to logos; it comes down to elastane recovery, collar stability, hem ride-up, and whether the cut matches your frame.",
     quickVerdictBullets: [
@@ -256,7 +256,7 @@ export const COMMERCIAL_PAGES: Record<string, CommercialPageConfig> = {
     heroImage: "/images/editorial/womens-morning-round.webp",
     heroImageAlt:
       "Editorial morning golf photograph of a female golfer wearing an unbranded warm ivory quarter-zip and midnight navy trousers",
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-24",
     intro:
       "Women represent 28% of on-course US golfers and the fastest-growing segment in the sport—yet most golf apparel buying guides ignore women's midlayers entirely. We evaluated leading women's quarter-zips across the details that actually matter mid-swing: upper-back stretch, raglan sleeve articulation, hem stability over skorts, sun protection, and genuine cold-weather insulation.",
     quickVerdictBullets: [
@@ -349,7 +349,7 @@ export const COMMERCIAL_PAGES: Record<string, CommercialPageConfig> = {
     heroImage: "/images/editorial/fabric-macro-textiles.webp",
     heroImageAlt:
       "Editorial texture comparison of value-driven performance golf knit and brushed fleece quarter-zips",
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-24",
     intro:
       "Boutique golf quarter-zips routinely pass $145–$185, yet most everyday golfers want dependable stretch, clean course styling, and easy machine washing between $45 and $80. The good news: major golf brands pack serious technology—including fluorine-free water repellency, recycled knits, and UV protection—into their value tiers.",
     quickVerdictBullets: [
@@ -428,7 +428,7 @@ export const COMMERCIAL_PAGES: Record<string, CommercialPageConfig> = {
     heroImage: "/images/editorial/cold-weather-bench.webp",
     heroImageAlt:
       "Editorial morning view of folded premium dark charcoal thermal quarter-zip and vest on a cedar clubhouse bench",
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-24",
     intro:
       "Once you cross the $125 threshold, a golf quarter-zip should justify every dollar through one of two pathways: unmistakable clubhouse drape and off-course versatility (Peter Millar, TravisMathew), or uncompromising weather engineering (Galvin Green, Zero Restriction, FootJoy ThermoSeries).",
     quickVerdictBullets: [
@@ -507,7 +507,7 @@ export const COMMERCIAL_PAGES: Record<string, CommercialPageConfig> = {
     heroImage: "/images/editorial/pinterest-layering-kit.webp",
     heroImageAlt:
       "Studio overhead flat-lay of an unbranded lightweight three-layer golf kit on archival paper",
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-24",
     intro:
       "A lightweight golf quarter-zip is the most frequently packed garment in a golfer's bag—pulled on for 7:15 AM dew-sweeping starts, breezy twilight nines, or high-UV desert rounds when you want sun coverage without overheating. Look for high elastane, smooth packability, and verified UPF protection.",
     quickVerdictBullets: [
@@ -585,7 +585,7 @@ export const COMMERCIAL_PAGES: Record<string, CommercialPageConfig> = {
     heroImage: "/images/editorial/cold-weather-bench.webp",
     heroImageAlt:
       "Cold-weather golf layering flat-lay on weathered cedar bench overlooking misty winter links",
-    updatedAt: "2026-12-22",
+    updatedAt: "2026-12-24",
     intro:
       "Winter golf punishes bulky clothing. A thick cotton sweatshirt traps sweat and shortens your backswing by 20 degrees. The best cold-weather golf quarter-zips trap warm air in brushed micro-grid or INSULA™ chambers while maintaining stretch across your shoulders and pairing seamlessly under a wind vest.",
     quickVerdictBullets: [

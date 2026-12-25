@@ -7,6 +7,7 @@ export const ADMIN_CATEGORIES = [
   { id: "winter", label: "Winter golf clothing" },
   { id: "premium", label: "Premium golf apparel" },
   { id: "affordable", label: "Budget golf apparel" },
+  { id: "junior", label: "Junior golf layers" },
 ] as const;
 
 export const PUBLICATION_STATUSES = [

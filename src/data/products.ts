@@ -1,12 +1,16 @@
 import type { AffiliateMerchant } from "@/config/affiliates";
 
+export type MarketPriceKind = "amazon" | "msrp" | "rrp" | "unverified";
+
 export interface MarketPricePresentation {
   formatted: string | null;
-  qualifier: "RRP" | "MSRP" | null;
-  /** True when price is verified live commerce for this market (Amazon/retailer research). */
+  qualifier: "RRP" | "MSRP" | "Amazon" | null;
+  /** True when a researched figure is available for this market. */
   verified: boolean;
   /** Manufacturer reference MSRP/RRP — shown but not treated as live commerce. */
   referenceOnly?: boolean;
+  /** Distinguishes Amazon selling prices from manufacturer reference prices. */
+  kind?: MarketPriceKind;
   currency: "GBP" | "USD" | null;
   amount: number | null;
 }
@@ -48,7 +52,7 @@ export interface ProductRecord {
   brandName: string;
   name: string;
   styleCode?: string;
-  gender: "men" | "women";
+  gender: "men" | "women" | "junior";
   weightClass:
     | "Lightweight"
     | "Midweight"

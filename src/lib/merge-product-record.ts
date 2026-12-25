@@ -4,6 +4,7 @@ import { buildUkAffiliateUrl } from "@/lib/admin/amazon";
 import { buildUsAffiliateUrl } from "@/lib/admin/amazon-us";
 import type { PublicMarket } from "@/lib/market/types";
 import { applyEditorialSlice } from "@/lib/market/editorial";
+import { resolveDirectDestination, resolveRetailerDestination } from "@/lib/market/destinations";
 
 function asProductRecord(value: unknown): ProductRecord {
   return value as ProductRecord;
@@ -13,8 +14,9 @@ function ukPrice(row: Product): MarketPricePresentation {
   if (row.priceCurrency === "GBP" && row.priceAmount != null) {
     return {
       formatted: `£${row.priceAmount}`,
-      qualifier: "RRP",
+      qualifier: "Amazon",
       verified: true,
+      kind: "amazon",
       currency: "GBP",
       amount: row.priceAmount,
     };
@@ -23,6 +25,7 @@ function ukPrice(row: Product): MarketPricePresentation {
     formatted: null,
     qualifier: null,
     verified: false,
+    kind: "unverified",
     currency: null,
     amount: null,
   };
@@ -32,8 +35,9 @@ function usPrice(row: Product, base: ProductRecord): MarketPricePresentation {
   if (row.priceAmountUs != null) {
     return {
       formatted: `$${row.priceAmountUs}`,
-      qualifier: "MSRP",
+      qualifier: "Amazon",
       verified: true,
+      kind: "amazon",
       currency: "USD",
       amount: row.priceAmountUs,
     };
@@ -48,6 +52,7 @@ function usPrice(row: Product, base: ProductRecord): MarketPricePresentation {
       qualifier: "MSRP",
       verified: false,
       referenceOnly: true,
+      kind: "msrp",
       currency: "USD",
       amount: referenceUsd,
     };
@@ -57,6 +62,8 @@ function usPrice(row: Product, base: ProductRecord): MarketPricePresentation {
       formatted: `$${referenceUsd}`,
       qualifier: "MSRP",
       verified: true,
+      referenceOnly: true,
+      kind: "msrp",
       currency: "USD",
       amount: referenceUsd,
     };
@@ -65,6 +72,7 @@ function usPrice(row: Product, base: ProductRecord): MarketPricePresentation {
     formatted: null,
     qualifier: null,
     verified: false,
+    kind: "unverified",
     currency: null,
     amount: null,
   };
@@ -102,18 +110,23 @@ export function mergeProductRow(row: Product, market: PublicMarket): ProductReco
     if (!affiliateUrl && asin) affiliateUrl = buildUsAffiliateUrl(asin);
   }
 
-  const directUrl =
-    market === "UK"
-      ? row.retailerUrlUk?.trim() || base.affiliateLinks.direct.url
-      : row.retailerUrlUs?.trim() || base.affiliateLinks.direct.url;
+  const directUrl = resolveDirectDestination({
+    market,
+    slug: row.slug,
+    storedUkUrl: row.retailerUrlUk,
+    storedUsUrl: row.retailerUrlUs,
+    seedUrl: base.affiliateLinks.direct.url,
+  });
 
-  const retailer = base.affiliateLinks.retailer
+  const retailerUrl = resolveRetailerDestination({
+    market,
+    storedUsUrl: row.retailerUrlUs,
+    seedUrl: base.affiliateLinks.retailer?.url,
+  });
+  const retailer = base.affiliateLinks.retailer && retailerUrl
     ? {
         ...base.affiliateLinks.retailer,
-        url:
-          market === "US" && row.retailerUrlUs?.trim()
-            ? row.retailerUrlUs.trim()
-            : base.affiliateLinks.retailer.url,
+        url: retailerUrl,
       }
     : undefined;
 
@@ -129,7 +142,7 @@ export function mergeProductRow(row: Product, market: PublicMarket): ProductReco
     name: row.name,
     brandSlug: row.brandSlug || base.brandSlug,
     brandName: row.brandName,
-    gender: row.gender === "women" ? "women" : "men",
+    gender: row.gender === "women" ? "women" : row.gender === "junior" ? "junior" : "men",
     categories: row.categories.length ? row.categories : base.categories,
     msrpUsd: pricePresentation.amount ?? base.msrpUsd,
     msrpLabel: pricePresentation.formatted
@@ -157,5 +170,16 @@ export function mergeProductRow(row: Product, market: PublicMarket): ProductReco
       retailer,
     },
   };
-  return applyEditorialSlice(merged, market);
+  const presented = applyEditorialSlice(merged, market);
+  if (market === "UK" && presented.editorialDistinction?.includes("$")) {
+    return {
+      ...presented,
+      editorialDistinction: presented.editorialDistinction
+        .replace(/\s*Under \$[0-9]+/i, " Value")
+        .replace(/\$[0-9]+/g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+    };
+  }
+  return presented;
 }

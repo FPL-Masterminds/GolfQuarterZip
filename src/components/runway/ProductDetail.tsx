@@ -7,7 +7,9 @@ import { AffiliateButton } from "@/components/AffiliateButton";
 import { ProductGarmentPlate } from "@/components/ProductGarmentPlate";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
 import type { ResolvedPin } from "@/data/looks";
-import { formatProductPrice } from "@/lib/price";
+import { formatProductPrice, formatProductPriceReference } from "@/lib/price";
+import { useMarket } from "@/lib/market/context";
+import { marketPath } from "@/lib/market/paths";
 import styles from "./Runway.module.css";
 
 const PLACEMENT = "home_runway";
@@ -20,6 +22,7 @@ interface ProductDetailProps {
 }
 
 export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDetailProps) {
+  const market = useMarket();
   const { product } = pin;
   const { direct, amazon } = product.affiliateLinks;
   const tracking = {
@@ -60,7 +63,9 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
           </h2>
           <p className={styles.price}>
             {formatProductPrice(product)}
-            <span>List price, checked {product.lastVerifiedDate}</span>
+            <span>
+              {formatProductPriceReference(product, market)}, checked {product.lastVerifiedDate}
+            </span>
           </p>
           <p className={styles.summary}>{product.shortSummary}</p>
           <dl className={styles.facts}>
@@ -71,7 +76,7 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
               </div>
             ))}
           </dl>
-          <Link href={`/products/${product.slug}/`} prefetch={false} className={styles.textLink}>
+          <Link href={marketPath(`/products/${product.slug}/`, market)} prefetch={false} className={styles.textLink}>
             Read the full profile
             <ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
           </Link>
@@ -79,6 +84,7 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
       </div>
 
       <div className={styles.detailActions}>
+        {direct.url ? (
         <AffiliateButton
           {...tracking}
           href={buildMerchantUrl(direct.merchant, direct.url)}
@@ -86,6 +92,7 @@ export function ProductDetail({ pin, headingId, closeRef, onClose }: ProductDeta
           merchant={direct.merchant}
           fullWidth
         />
+        ) : null}
         <AffiliateButton
           {...tracking}
           href={buildMerchantUrl("amazon", "", amazon)}

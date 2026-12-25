@@ -1,5 +1,6 @@
 import { PRODUCTS, type ProductRecord } from "@/data/products";
 import { mergeProductRow } from "@/lib/merge-product-record";
+import { resolveDirectDestination, resolveRetailerDestination } from "@/lib/market/destinations";
 import type { PublicMarket } from "@/lib/market/types";
 import { prisma } from "@/lib/prisma";
 
@@ -19,20 +20,40 @@ function mapRows(rows: Awaited<ReturnType<typeof publishedRows>>, market: Public
 
 /** Seed fallback when DATABASE_URL is unset (local static build). */
 function mergeProductRowFromSeed(product: ProductRecord, market: PublicMarket): ProductRecord {
+  const directUrl = resolveDirectDestination({
+    market,
+    slug: product.slug,
+    seedUrl: product.affiliateLinks.direct.url,
+  });
+  const retailerUrl = resolveRetailerDestination({
+    market,
+    seedUrl: product.affiliateLinks.retailer?.url,
+  });
+  const affiliateLinks = {
+    ...product.affiliateLinks,
+    direct: { ...product.affiliateLinks.direct, url: directUrl },
+    amazon: {
+      ...product.affiliateLinks.amazon,
+      market: market === "UK" ? "UK" as const : "US" as const,
+    },
+    retailer:
+      product.affiliateLinks.retailer && retailerUrl
+        ? { ...product.affiliateLinks.retailer, url: retailerUrl }
+        : undefined,
+  };
+
   if (market === "UK") {
     return {
       ...product,
       marketPrice: {
         formatted: product.priceCurrency === "GBP" ? `£${product.msrpUsd}` : null,
-        qualifier: product.priceCurrency === "GBP" ? "RRP" : null,
+        qualifier: product.priceCurrency === "GBP" ? "Amazon" : null,
         verified: product.priceCurrency === "GBP",
+        kind: product.priceCurrency === "GBP" ? "amazon" : "unverified",
         currency: product.priceCurrency === "GBP" ? "GBP" : null,
         amount: product.priceCurrency === "GBP" ? product.msrpUsd : null,
       },
-      affiliateLinks: {
-        ...product.affiliateLinks,
-        amazon: { ...product.affiliateLinks.amazon, market: "UK" },
-      },
+      affiliateLinks,
     };
   }
   return {
@@ -41,13 +62,12 @@ function mergeProductRowFromSeed(product: ProductRecord, market: PublicMarket): 
       formatted: `$${product.msrpUsd}`,
       qualifier: "MSRP",
       verified: true,
+      referenceOnly: true,
+      kind: "msrp",
       currency: "USD",
       amount: product.msrpUsd,
     },
-    affiliateLinks: {
-      ...product.affiliateLinks,
-      amazon: { ...product.affiliateLinks.amazon, market: "US" },
-    },
+    affiliateLinks,
   };
 }
 

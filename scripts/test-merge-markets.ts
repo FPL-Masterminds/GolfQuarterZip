@@ -40,6 +40,10 @@ function row(overrides: Partial<Product>): Product {
     lastVerifiedDate: "2026-01-01",
     sourceNote: "test",
     record: JSON.parse(JSON.stringify({ ...sample, referenceMsrpUsd: 90, msrpUsd: 90 })),
+    styleCode: sample.styleCode ?? null,
+    gtin: null,
+    catalogueLevel: 3,
+    verificationLevel: "verified",
     createdAt: new Date(),
     updatedAt: new Date(),
     ...overrides,
@@ -57,6 +61,64 @@ assert.equal(uk.marketPrice?.verified, true);
 assert.equal(uk.marketPrice?.currency, "GBP");
 assert.equal(us.marketPrice?.verified, true);
 assert.equal(us.marketPrice?.amount, 85);
+assert.equal(us.marketPrice?.kind, "amazon");
+assert.equal(uk.marketPrice?.kind, "amazon");
+assert.equal(uk.affiliateLinks.direct.url.includes("en-us"), false);
+assert.ok(uk.affiliateLinks.direct.url.includes("petermillar.co.uk"));
+
+const sweaterUk = mergeProductRow(
+  row({
+    slug: "under-armour-sweaterfleece-quarter-zip",
+    record: JSON.parse(
+      JSON.stringify({
+        ...sample,
+        slug: "under-armour-sweaterfleece-quarter-zip",
+        editorialDistinction: "Best Fleece Under $85",
+        referenceMsrpUsd: 80,
+        msrpUsd: 80,
+      }),
+    ),
+  }),
+  "UK",
+);
+assert.equal(sweaterUk.editorialDistinction, "Best Fleece Value");
+
+const driveUs = mergeProductRow(
+  row({
+    slug: "under-armour-drive-midlayer-mens",
+    asinUs: null,
+    amazonUsUrl: null,
+    affiliateUrlUs: null,
+    priceAmountUs: null,
+    retailerUrlUs: "https://www.underarmour.com/en-us/p/ua_drive_midlayer_mens_1-4_zip/6013943.html",
+    record: JSON.parse(
+      JSON.stringify({
+        ...sample,
+        slug: "under-armour-drive-midlayer-mens",
+        affiliateLinks: {
+          direct: {
+            merchant: "under-armour",
+            url: "https://www.underarmour.com/en-us/p/ua_drive_midlayer_mens_1-4_zip/6013943.html",
+          },
+          amazon: { searchQuery: "Under Armour UA Drive Midlayer Mens 1/4 Zip Golf" },
+          retailer: {
+            merchant: "pga-tour-superstore",
+            url: "https://www.pgatoursuperstore.com/search?q=Under+Armour+Drive+Midlayer",
+          },
+        },
+      }),
+    ),
+  }),
+  "US",
+);
+assert.equal(
+  driveUs.affiliateLinks.direct.url,
+  "https://www.underarmour.com/en-us/p/ua_drive_midlayer_mens_1-4_zip/6013943.html",
+);
+assert.equal(
+  driveUs.affiliateLinks.retailer?.url,
+  "https://www.pgatoursuperstore.com/search?q=Under+Armour+Drive+Midlayer",
+);
 
 const ukOnly = mergeProductRow(
   row({ asinUs: null, amazonUsUrl: null, affiliateUrlUs: null, priceAmountUs: null }),

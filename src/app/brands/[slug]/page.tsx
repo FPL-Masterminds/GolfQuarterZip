@@ -9,7 +9,9 @@ import { marketPath } from "@/lib/market/paths";
 import { hreflangAlternates, marketCanonical } from "@/lib/market/seo";
 import { getGuidesBySlugs } from "@/lib/guides";
 import { AFFILIATE_PARTNERS, buildMerchantUrl } from "@/config/affiliates";
+import { resolveBrandDestination } from "@/lib/market/destinations";
 import { SITE_CONFIG } from "@/config/site";
+import { localizeMarketCopy } from "@/lib/market/editorial";
 import { buildArticleSchema } from "@/lib/schema";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { DisclosureBanner } from "@/components/DisclosureBanner";
@@ -63,10 +65,14 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
   const brandProducts = await getPublishedProductsByBrand(brand.slug, market);
   const relatedGuides = getGuidesBySlugs(brand.relatedGuideSlugs);
   const partner = AFFILIATE_PARTNERS[brand.affiliateMerchant];
-  const officialUrl = buildMerchantUrl(
-    brand.affiliateMerchant,
-    brand.officialQuarterZipUrl
-  );
+  const officialDestination = resolveBrandDestination({
+    market,
+    brandSlug: brand.slug,
+    seedUrl: brand.officialQuarterZipUrl,
+  });
+  const officialUrl = officialDestination
+    ? buildMerchantUrl(brand.affiliateMerchant, officialDestination)
+    : "";
   const otherBrands = BRANDS.filter((b) => b.slug !== brand.slug).slice(0, 6);
 
   return (
@@ -75,7 +81,7 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
         data={buildArticleSchema({
           title: `${brand.name} Golf Quarter-Zips`,
           description: brand.metaDescription,
-          url: `/brands/${brand.slug}/`,
+          url: marketPath(`/brands/${brand.slug}/`, market),
           image: "/images/social/og-default.jpg",
           publishedAt: SITE_CONFIG.lastCatalogVerification,
           updatedAt: SITE_CONFIG.lastCatalogVerification,
@@ -87,16 +93,16 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <Breadcrumbs
             items={[
-              { name: "Home", href: "/" },
-              { name: "Brands", href: "/brands/" },
-              { name: brand.name, href: `/brands/${brand.slug}/` },
+              { name: "Home", href: marketPath("/", market) },
+              { name: "Brands", href: marketPath("/brands/", market) },
+              { name: brand.name, href: marketPath(`/brands/${brand.slug}/`, market) },
             ]}
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-8 space-y-4">
               <div className="font-mono text-xs uppercase tracking-[0.16em] text-fairway-700">
-                Brand Dossier · {brand.priceTier} · {brand.typicalMsrpRange}
+                Brand Dossier · {brand.priceTier} · {market === "UK" ? `US MSRP ${brand.typicalMsrpRange}` : brand.typicalMsrpRange}
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-navy-950 tracking-tight leading-[1.12]">
                 {brand.name} Golf Quarter-Zips
@@ -106,7 +112,9 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
               </p>
               <div className="space-y-3 text-base text-charcoal-800/90 leading-relaxed max-w-3xl pt-1">
                 {brand.overview.map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
+                  <p key={idx}>
+                    {localizeMarketCopy(paragraph, market)}
+                  </p>
                 ))}
               </div>
               <div className="pt-2">
@@ -152,6 +160,8 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
               </dl>
 
               <div className="pt-2">
+                {officialUrl ? (
+                  <>
                 <AffiliateButton
                   href={officialUrl}
                   label={partner.ctaLabel}
@@ -166,6 +176,8 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
                 <p className="text-[11px] text-slate-600 mt-2 text-center">
                   Opens official {brand.shortName} quarter-zip catalog
                 </p>
+                  </>
+                ) : null}
               </div>
             </aside>
           </div>
@@ -179,7 +191,7 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
             products={brandProducts}
             market={market}
             title={`Compare Verified ${brand.shortName} Quarter-Zips`}
-            subtitle={`Side-by-side manufacturer fabrics, warmth ratings, fit blocks, and reference MSRPs across ${brand.name}'s current lineup.`}
+            subtitle={`Side-by-side manufacturer fabrics, warmth ratings, fit blocks, and market prices across ${brand.name}'s current lineup.`}
             placement={`brand_${brand.slug}_matrix`}
           />
         )}
@@ -231,7 +243,7 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
                   className="w-4 h-4 text-fairway-700 shrink-0 mt-1"
                   aria-hidden="true"
                 />
-                <span>{tip}</span>
+                <span>{localizeMarketCopy(tip, market)}</span>
               </li>
             ))}
           </ul>
@@ -250,7 +262,7 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
                 </h2>
               </div>
               <Link
-                href="/guides/"
+                href={marketPath("/guides/", market)}
                 className="text-xs font-semibold uppercase tracking-wider text-navy-900 hover:text-fairway-700 inline-flex items-center gap-1"
               >
                 All Guides
@@ -261,7 +273,7 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
               {relatedGuides.map((guide) => (
                 <Link
                   key={guide.slug}
-                  href={`/guides/${guide.slug}/`}
+                  href={marketPath(`/guides/${guide.slug}/`, market)}
                   className="group bg-white border border-stone-200 p-5 flex flex-col justify-between hover:border-navy-900/40 transition-colors"
                 >
                   <div>
@@ -269,10 +281,10 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
                       {guide.category}
                     </span>
                     <h3 className="font-serif text-lg font-medium text-navy-950 group-hover:text-fairway-700 leading-snug mt-1.5">
-                      {guide.title}
+                      {localizeMarketCopy(guide.title, market)}
                     </h3>
                     <p className="text-xs text-slate-600 mt-2 line-clamp-3 leading-relaxed">
-                      {guide.excerpt}
+                      {localizeMarketCopy(guide.excerpt, market)}
                     </p>
                   </div>
                   <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-navy-900 group-hover:text-fairway-700">
@@ -292,7 +304,7 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
               Compare Other Golf Apparel Brands
             </h2>
             <Link
-              href="/brands/"
+              href={marketPath("/brands/", market)}
               className="text-xs font-semibold uppercase tracking-wider text-fairway-700 hover:text-navy-950"
             >
               View All 10 Brands
@@ -302,14 +314,14 @@ export default async function BrandDetailPage({ params }: BrandPageProps) {
             {otherBrands.map((b) => (
               <Link
                 key={b.slug}
-                href={`/brands/${b.slug}/`}
+                href={marketPath(`/brands/${b.slug}/`, market)}
                 className="bg-white border border-stone-200 px-4 py-3 text-center hover:border-navy-900/40 transition-colors"
               >
                 <div className="font-serif text-sm font-semibold text-navy-950">
                   {b.shortName}
                 </div>
                 <div className="font-mono text-[10px] text-slate-600 mt-0.5">
-                  {b.typicalMsrpRange}
+                  {market === "UK" ? `US MSRP ${b.typicalMsrpRange}` : b.typicalMsrpRange}
                 </div>
               </Link>
             ))}

@@ -19,6 +19,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin/import/" className="text-slate-600 hover:text-navy-950">
             Import CSV
           </Link>
+          <Link href="/admin/acquisition/" className="text-slate-600 hover:text-navy-950">
+            Catalogue Acquisition
+          </Link>
           <form action="/api/admin/logout/" method="post" className="ml-auto">
             <button type="submit" className="text-slate-600 hover:text-navy-950">
               Sign out
